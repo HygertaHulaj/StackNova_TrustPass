@@ -30,6 +30,7 @@ storage/
 uploads/
 *.dump
 *.sql.gz
+backups/
 anvil*.json
 infrastructure/**/registry-data/
 

@@ -25,9 +25,14 @@ class Settings(BaseSettings):
     blockchain_rpc_url: str = "http://127.0.0.1:8545"
     blockchain_chain_id: int = 31337
     blockchain_timeout_seconds: float = 10.0
+    # COOKIE_SECURE overrides the default (Secure outside development/test). Set false ONLY for a plain-HTTP
+    # LAN demo (browsers drop Secure cookies on http:// except localhost); keep true behind HTTPS.
+    cookie_secure_override: bool | None = Field(default=None, validation_alias="COOKIE_SECURE")
 
     @property
     def cookie_secure(self) -> bool:
+        if self.cookie_secure_override is not None:
+            return self.cookie_secure_override
         return self.app_env != "development" and self.app_env != "test"
 
 
