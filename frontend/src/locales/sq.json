@@ -1,15 +1,236 @@
 {
-  "app": { "name": "TrustPass", "tagline": "Pasaporta dixhitale të produkteve që mund t'i verifikoni" },
-  "nav": { "dashboard": "Paneli", "products": "Produktet", "login": "Hyr", "logout": "Dil", "skipToContent": "Kalo te përmbajtja" },
-  "language": { "label": "Gjuha", "sq": "Shqip", "en": "English" },
+  "app": {
+    "name": "TrustPass",
+    "tagline": "Pasaporta dixhitale të produkteve që mund t'i verifikoni"
+  },
+  "nav": {
+    "dashboard": "Paneli",
+    "products": "Produktet",
+    "login": "Hyr",
+    "logout": "Dil",
+    "skipToContent": "Kalo te përmbajtja"
+  },
+  "language": {
+    "label": "Gjuha",
+    "sq": "Shqip",
+    "en": "English"
+  },
   "home": {
     "title": "Informacion i besueshëm për produktin, nga punëtoria te riciklimi",
     "body": "Prodhuesit publikojnë një pasaportë dixhitale për çdo produkt. Kushdo mund të skanojë kodin QR, të lexojë ku është prodhuar dhe nga çfarë përbëhet, dhe të kontrollojë që të dhënat përputhen me regjistrimin e ankoruar në blockchain.",
     "status": "Gjendja e sistemit"
   },
-  "status": { "checking": "Duke kontrolluar shërbimet…", "ready": "Të gjitha shërbimet janë në dispozicion", "degraded": "Disa shërbime nuk janë në dispozicion", "error": "API-ja e TrustPass nuk u arrit" },
-  "placeholder": { "notBuilt": "Ky ekran është i planifikuar dhe ende nuk është zbatuar ({task})." },
-  "passport": { "title": "Pasaporta e produktit", "id": "ID e pasaportës" },
-  "login": { "title": "Hyrja e prodhuesit" },
-  "notFound": { "title": "Faqja nuk u gjet", "back": "Kthehu në fillim" }
+  "status": {
+    "checking": "Duke kontrolluar shërbimet…",
+    "ready": "Të gjitha shërbimet janë në dispozicion",
+    "degraded": "Disa shërbime nuk janë në dispozicion",
+    "error": "API-ja e TrustPass nuk u arrit",
+    "DRAFT": "Draft",
+    "ARCHIVED": "I arkivuar"
+  },
+  "placeholder": {
+    "notBuilt": "Ky ekran është i planifikuar dhe ende nuk është zbatuar ({task})."
+  },
+  "passport": {
+    "title": "Pasaporta e produktit",
+    "id": "ID e pasaportës"
+  },
+  "login": {
+    "title": "Hyrja e prodhuesit",
+    "intro": "Hyni për të menaxhuar pasaportat e produkteve tuaja.",
+    "email": "Email-i",
+    "password": "Fjalëkalimi",
+    "signingIn": "Duke hyrë…",
+    "invalid": "Email-i ose fjalëkalimi nuk është i saktë.",
+    "throttled": "Shumë përpjekje të dështuara. Prisni disa minuta dhe provoni përsëri.",
+    "unavailable": "Hyrja nuk është e mundur tani. Provoni më vonë.",
+    "expired": "Seanca juaj ka përfunduar. Ju lutemi hyni përsëri."
+  },
+  "notFound": {
+    "title": "Faqja nuk u gjet",
+    "back": "Kthehu në fillim"
+  },
+  "roles": {
+    "OWNER": "Pronar",
+    "EDITOR": "Redaktor",
+    "PUBLISHER": "Publikues",
+    "VIEWER": "Shikues",
+    "undefined": ""
+  },
+  "common": {
+    "loading": "Duke u ngarkuar…",
+    "loadFailed": "Të dhënat nuk u ngarkuan.",
+    "retry": "Provo përsëri",
+    "previous": "Prapa",
+    "next": "Para",
+    "yes": "Po",
+    "no": "Jo",
+    "notSpecified": "E pacaktuar"
+  },
+  "dashboard": {
+    "total": "Produkte",
+    "drafts": "Drafte",
+    "ready": "Drafte gati për publikim",
+    "archived": "Të arkivuara",
+    "empty": "Nuk keni ende produkte. Krijoni draftin e parë për të filluar.",
+    "publishLater": "Publikimi i pasaportave në regjistër vjen në fazën e ardhshme."
+  },
+  "granularity": {
+    "ITEM": "Artikull i vetëm",
+    "BATCH": "Seri prodhimi",
+    "MODEL": "Model produkti"
+  },
+  "products": {
+    "new": "Produkt i ri",
+    "search": "Kërko",
+    "searchHint": "Emri, SKU ose modeli",
+    "status": "Statusi",
+    "allStatuses": "Të gjitha",
+    "name": "Emri",
+    "granularity": "Niveli i pasaportës",
+    "composition": "Përbërja",
+    "updated": "Ndryshimi i fundit",
+    "empty": "Ende nuk ka produkte.",
+    "noMatches": "Asnjë produkt nuk përputhet me kërkimin.",
+    "caption": "Produktet ({total})",
+    "pagination": "Faqet",
+    "page": "Faqja {page} nga {pages}"
+  },
+  "composition": {
+    "help": "Shënoni çdo material. Pjesët duhet të mblidhen saktësisht 100 %.",
+    "total": "Gjithsej: {total} %",
+    "exact": "e plotë",
+    "under": "mungojnë {rest} %",
+    "over": "{extra} % më shumë",
+    "row": "Materiali {n}",
+    "name": "Materiali",
+    "percent": "Pjesa (%)",
+    "recycled": "I ricikluar (%)",
+    "recycledHint": "Nga ky material. Lëreni bosh nëse nuk dihet.",
+    "origin": "Origjina",
+    "fill": "Plotëso",
+    "remove": "Hiq materialin {n}",
+    "add": "Shto material"
+  },
+  "furniture": {
+    "TABLE": "Tavolinë",
+    "CHAIR": "Karrige",
+    "BED": "Shtrat",
+    "CABINET": "Dollap",
+    "SOFA": "Divan",
+    "SHELF": "Raft",
+    "DOOR": "Derë",
+    "OTHER": "Tjetër"
+  },
+  "fields": {
+    "productName": "Emri i produktit ({lang})",
+    "description": "Përshkrimi ({lang})",
+    "sku": "SKU (kodi juaj i produktit)",
+    "modelName": "Emri i modelit",
+    "granularity": "Niveli i pasaportës",
+    "serialNumber": "Numri serik",
+    "batchNumber": "Numri i serisë",
+    "gtin": "GTIN / barkodi (opsional)",
+    "furnitureType": "Lloji i mobiljes",
+    "dimensions": "Dimensionet (mm)",
+    "widthMm": "Gjerësia",
+    "depthMm": "Thellësia",
+    "heightMm": "Lartësia",
+    "weightKg": "Pesha (kg)",
+    "woodSpecies": "Llojet e drurit",
+    "originCountry": "Vendi i origjinës",
+    "manufacturedOn": "Data e prodhimit",
+    "facilityName": "Emri i objektit",
+    "facilityCity": "Qyteti i objektit",
+    "facilityCountry": "Shteti i objektit",
+    "warrantyMonths": "Garancia (muaj)",
+    "sparePartsMonths": "Pjesë këmbimi në dispozicion (muaj)",
+    "disassemblable": "Mund të çmontohet pa dëmtim",
+    "assemblyRequired": "Kërkon montim",
+    "surfaceFinish": "Përfundimi i sipërfaqes",
+    "careInstructions": "Udhëzime për kujdesin ({lang})",
+    "repairInstructions": "Udhëzime për riparimin ({lang})",
+    "recyclingInstructions": "Udhëzime për riciklimin ({lang})"
+  },
+  "hints": {
+    "sku": "Unik brenda organizatës suaj. Shkronja, shifra dhe . _ - /",
+    "gtin": "8, 12, 13 ose 14 shifra",
+    "country": "Kod me dy shkronja, p.sh. XK për Kosovën",
+    "woodSpecies": "Ndajini me presje",
+    "granularity": {
+      "ITEM": "Një pasaportë për një copë fizike (kërkon numër serik).",
+      "BATCH": "Një pasaportë për një seri prodhimi (kërkon numër serie).",
+      "MODEL": "Një pasaportë për çdo copë të këtij modeli."
+    }
+  },
+  "validation": {
+    "required": "E detyrueshme",
+    "skuFormat": "Përdorni vetëm shkronja, shifra dhe . _ - /",
+    "gtinFormat": "Duhet të ketë 8, 12, 13 ose 14 shifra",
+    "countryFormat": "Përdorni kod shteti me dy shkronja",
+    "futureDate": "Nuk mund të jetë në të ardhmen",
+    "positiveNumber": "Shkruani një numër më të madh se 0 (deri në 3 decimale)",
+    "months": "Muaj të plotë, 0–600",
+    "positiveInteger": "Numër i plotë më i madh se 0",
+    "percent": "Shkruani një pjesë nga 0,01 deri në 100 (deri në 2 decimale)",
+    "compositionOver": "Materialet kalojnë 100 %"
+  },
+  "readiness": {
+    "ARCHIVED": "Produktet e arkivuara nuk mund të publikohen",
+    "NAME_MISSING": "Shtoni emrin e produktit në shqip ose anglisht",
+    "ORIGIN_MISSING": "Shtoni vendin e origjinës",
+    "FACILITY_MISSING": "Shtoni emrin, qytetin dhe shtetin e objektit",
+    "WEIGHT_MISSING": "Shtoni peshën",
+    "WARRANTY_MISSING": "Shtoni periudhën e garancisë",
+    "SERIAL_REQUIRED": "Pasaportat për artikull të vetëm kërkojnë numër serik",
+    "BATCH_REQUIRED": "Pasaportat për seri kërkojnë numër serie",
+    "DATE_IN_FUTURE": "Data e prodhimit është në të ardhmen",
+    "COMPOSITION_EMPTY": "Shtoni të paktën një material",
+    "COMPOSITION_NOT_100": "Materialet duhet të mblidhen saktësisht 100 %",
+    "REPAIR_MISSING": "Shtoni udhëzime për riparimin",
+    "RECYCLING_MISSING": "Shtoni udhëzime për riciklimin",
+    "ATTRIBUTES_INVALID": "Të dhënat e mobiljes janë të paplota ose të pavlefshme"
+  },
+  "editor": {
+    "untitled": "Produkt pa emër",
+    "revision": "versioni {rev}",
+    "updated": "ndryshuar {when}",
+    "saving": "Duke ruajtur…",
+    "readOnly": "Vetëm për lexim",
+    "unsaved": "Ndryshime të paruajtura",
+    "saved": "Të gjitha ndryshimet u ruajtën",
+    "saveDraft": "Ruaj draftin",
+    "loadFailed": "Ky produkt nuk u ngarkua.",
+    "reload": "Ngarko versionin më të fundit",
+    "confirmReload": "Të ngarkohet versioni më i fundit? Ndryshimet e paruajtura në këtë faqe do të humbasin.",
+    "confirmLeave": "Keni ndryshime të paruajtura. Të largoheni gjithsesi?",
+    "confirmArchive": "Të arkivohet ky produkt? Do të bëhet vetëm për lexim.",
+    "archive": "Arkivo produktin",
+    "archiveHint": "Produktet e arkivuara mbeten në historik, por nuk mund të ndryshohen ose publikohen.",
+    "fixErrors": "Rregulloni {n} problem(e) para ruajtjes:",
+    "stepsLabel": "Hapat",
+    "stepN": "Hapi {n}",
+    "steps": {
+      "identity": "Produkti",
+      "origin": "Origjina dhe objekti",
+      "composition": "Materialet",
+      "circularity": "Kujdesi dhe qarkullueshmëria",
+      "review": "Rishikimi"
+    },
+    "reviewSaveFirst": "Ruajeni draftin fillimisht për të kontrolluar nëse është gati për publikim.",
+    "reviewUnsaved": "Ky kontroll përdor versionin e fundit të ruajtur. Ruajeni për të përfshirë ndryshimet e fundit.",
+    "ready": "Ky draft ka gjithçka që i nevojitet një pasaporte.",
+    "publishLater": "Publikimi vjen në fazën e ardhshme.",
+    "notReady": "Mungojnë {n} gjëra para se të publikohet:",
+    "errors": {
+      "conflict": "Dikush tjetër e ndryshoi këtë produkt ndërsa po e redaktonit. Ndryshimet tuaja nuk u ruajtën.",
+      "duplicateSku": "Një produkt tjetër e përdor tashmë këtë SKU.",
+      "archived": "Ky produkt është i arkivuar dhe nuk mund të ndryshohet.",
+      "forbidden": "Roli juaj nuk lejon ndryshimin e produkteve.",
+      "notFound": "Ky produkt nuk ekziston më.",
+      "validation": "Serveri refuzoi disa vlera:",
+      "network": "Serveri nuk u arrit. Të dhënat tuaja ruhen në faqe; provoni përsëri.",
+      "generic": "Diçka shkoi keq. Të dhënat tuaja ruhen në faqe; provoni përsëri."
+    }
+  }
 }

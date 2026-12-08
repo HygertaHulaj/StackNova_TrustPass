@@ -8,4 +8,14 @@ import { router } from './router'
 
 document.documentElement.lang = i18n.global.locale.value
 
-createApp(App).use(createPinia()).use(router).use(i18n).use(VueQueryPlugin).mount('#app')
+import { setUnauthorizedHandler } from './services/api'
+import { useAuthStore } from './stores/auth'
+
+const app = createApp(App).use(createPinia())
+setUnauthorizedHandler(() => {
+  const auth = useAuthStore()
+  if (!auth.me) return // already signed out (e.g. a request racing a deliberate logout)
+  auth.sessionExpired()
+  void router.push({ name: 'login', query: { redirect: router.currentRoute.value.fullPath, expired: '1' } })
+})
+app.use(router).use(i18n).use(VueQueryPlugin).mount('#app')

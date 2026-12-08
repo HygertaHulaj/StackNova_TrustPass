@@ -4,6 +4,74 @@
  */
 
 export interface paths {
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout */
+        post: operations["logout_api_v1_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["me_api_v1_auth_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dashboard/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dashboard Summary */
+        get: operations["dashboard_summary_api_v1_dashboard_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -38,10 +106,112 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Products */
+        get: operations["list_products_api_v1_products_get"];
+        put?: never;
+        /** Create Product */
+        post: operations["create_product_api_v1_products_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{product_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Product */
+        get: operations["get_product_api_v1_products__product_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Archive Product
+         * @description Archives (never hard-deletes): history and future published versions must stay intact.
+         */
+        delete: operations["archive_product_api_v1_products__product_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Product */
+        patch: operations["update_product_api_v1_products__product_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/products/{product_id}/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Materials */
+        put: operations["put_materials_api_v1_products__product_id__materials_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{product_id}/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Readiness */
+        get: operations["get_readiness_api_v1_products__product_id__readiness_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{product_id}/translations/{language}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Translation */
+        put: operations["put_translation_api_v1_products__product_id__translations__language__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** DashboardSummary */
+        DashboardSummary: {
+            /** Archivedproducts */
+            archivedProducts: number;
+            /** Draftproducts */
+            draftProducts: number;
+            /** Draftsreadytopublish */
+            draftsReadyToPublish: number;
+            /** Totalproducts */
+            totalProducts: number;
+        };
         /** Dependency */
         Dependency: {
             /** Detail */
@@ -51,6 +221,11 @@ export interface components {
             /** Ok */
             ok: boolean;
         };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /** Live */
         Live: {
             /**
@@ -59,6 +234,316 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** LoginRequest */
+        LoginRequest: {
+            /**
+             * Email
+             * @example owner@demo-furniture.example
+             */
+            email: string;
+            /** Password */
+            password: string;
+        };
+        /** MaterialIn */
+        MaterialIn: {
+            /** Materialcode */
+            materialCode?: string | null;
+            /** Materialname */
+            materialName: string;
+            /** Origincountry */
+            originCountry?: string | null;
+            /**
+             * Percentagebasispoints
+             * @description 10000 = 100 %
+             */
+            percentageBasisPoints: number;
+            /**
+             * Recycledbasispoints
+             * @description Share of this material that is recycled; omit if unknown
+             */
+            recycledBasisPoints?: number | null;
+        };
+        /** MaterialOut */
+        MaterialOut: {
+            /** Materialcode */
+            materialCode?: string | null;
+            /** Materialname */
+            materialName: string;
+            /** Origincountry */
+            originCountry?: string | null;
+            /**
+             * Percentagebasispoints
+             * @description 10000 = 100 %
+             */
+            percentageBasisPoints: number;
+            /** Position */
+            position: number;
+            /**
+             * Recycledbasispoints
+             * @description Share of this material that is recycled; omit if unknown
+             */
+            recycledBasisPoints?: number | null;
+        };
+        /** MaterialsPut */
+        MaterialsPut: {
+            /** Expectedrevision */
+            expectedRevision: number;
+            /** Materials */
+            materials: components["schemas"]["MaterialIn"][];
+        };
+        /** MeOut */
+        MeOut: {
+            /** Email */
+            email: string;
+            /** Fullname */
+            fullName: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Memberships */
+            memberships: components["schemas"]["MembershipOut"][];
+        };
+        /** MembershipOut */
+        MembershipOut: {
+            /**
+             * Organizationid
+             * Format: uuid
+             */
+            organizationId: string;
+            /** Organizationidentifier */
+            organizationIdentifier: string;
+            /** Organizationname */
+            organizationName: string;
+            /** Role */
+            role: string;
+        };
+        /** ProductCreate */
+        ProductCreate: {
+            /**
+             * Attributes
+             * @description Category attributes (furniture-v1 schema)
+             */
+            attributes?: {
+                [key: string]: unknown;
+            } | null;
+            /** Batchnumber */
+            batchNumber?: string | null;
+            /** Facilitycity */
+            facilityCity?: string | null;
+            /** Facilitycountry */
+            facilityCountry?: string | null;
+            /** Facilityname */
+            facilityName?: string | null;
+            /**
+             * Granularity
+             * @default ITEM
+             * @enum {string}
+             */
+            granularity: "MODEL" | "BATCH" | "ITEM";
+            /** Gtin */
+            gtin?: string | null;
+            /** Manufacturedon */
+            manufacturedOn?: string | null;
+            /** Materials */
+            materials?: components["schemas"]["MaterialIn"][];
+            /** Modelname */
+            modelName?: string | null;
+            /** Origincountry */
+            originCountry?: string | null;
+            /** Serialnumber */
+            serialNumber?: string | null;
+            /** Sku */
+            sku: string;
+            /** Sparepartsmonths */
+            sparePartsMonths?: number | null;
+            /** Translations */
+            translations?: {
+                [key: string]: components["schemas"]["TranslationIn"];
+            };
+            /** Warrantymonths */
+            warrantyMonths?: number | null;
+            /** Weightgrams */
+            weightGrams?: number | null;
+        };
+        /** ProductOut */
+        ProductOut: {
+            /** Attributes */
+            attributes: {
+                [key: string]: unknown;
+            };
+            /** Batchnumber */
+            batchNumber?: string | null;
+            /** Categorycode */
+            categoryCode: string;
+            /** Compositiontotalbasispoints */
+            compositionTotalBasisPoints: number;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Draftrevision */
+            draftRevision: number;
+            /** Facilitycity */
+            facilityCity?: string | null;
+            /** Facilitycountry */
+            facilityCountry?: string | null;
+            /** Facilityname */
+            facilityName?: string | null;
+            /**
+             * Granularity
+             * @default ITEM
+             * @enum {string}
+             */
+            granularity: "MODEL" | "BATCH" | "ITEM";
+            /** Gtin */
+            gtin?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Manufacturedon */
+            manufacturedOn?: string | null;
+            /** Materials */
+            materials: components["schemas"]["MaterialOut"][];
+            /** Modelname */
+            modelName?: string | null;
+            /** Origincountry */
+            originCountry?: string | null;
+            /** Schemaversion */
+            schemaVersion: string;
+            /** Serialnumber */
+            serialNumber?: string | null;
+            /** Sku */
+            sku: string;
+            /** Sparepartsmonths */
+            sparePartsMonths?: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "DRAFT" | "ARCHIVED";
+            /** Translations */
+            translations: components["schemas"]["TranslationOut"][];
+            /**
+             * Updatedat
+             * Format: date-time
+             */
+            updatedAt: string;
+            /** Warrantymonths */
+            warrantyMonths?: number | null;
+            /** Weightgrams */
+            weightGrams?: number | null;
+        };
+        /** ProductPage */
+        ProductPage: {
+            /** Items */
+            items: components["schemas"]["ProductSummary"][];
+            /** Page */
+            page: number;
+            /** Pagesize */
+            pageSize: number;
+            /** Total */
+            total: number;
+        };
+        /** ProductSummary */
+        ProductSummary: {
+            /** Compositiontotalbasispoints */
+            compositionTotalBasisPoints: number;
+            /** Draftrevision */
+            draftRevision: number;
+            /**
+             * Granularity
+             * @enum {string}
+             */
+            granularity: "MODEL" | "BATCH" | "ITEM";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: {
+                [key: string]: string;
+            };
+            /** Sku */
+            sku: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "DRAFT" | "ARCHIVED";
+            /**
+             * Updatedat
+             * Format: date-time
+             */
+            updatedAt: string;
+        };
+        /**
+         * ProductUpdate
+         * @description PATCH: only fields present in the body change; explicit null clears a field.
+         */
+        ProductUpdate: {
+            /**
+             * Attributes
+             * @description Category attributes (furniture-v1 schema)
+             */
+            attributes?: {
+                [key: string]: unknown;
+            } | null;
+            /** Batchnumber */
+            batchNumber?: string | null;
+            /**
+             * Expectedrevision
+             * @description Must equal the current draftRevision (optimistic locking)
+             */
+            expectedRevision: number;
+            /** Facilitycity */
+            facilityCity?: string | null;
+            /** Facilitycountry */
+            facilityCountry?: string | null;
+            /** Facilityname */
+            facilityName?: string | null;
+            /** Granularity */
+            granularity?: ("MODEL" | "BATCH" | "ITEM") | null;
+            /** Gtin */
+            gtin?: string | null;
+            /** Manufacturedon */
+            manufacturedOn?: string | null;
+            /** Modelname */
+            modelName?: string | null;
+            /** Origincountry */
+            originCountry?: string | null;
+            /** Serialnumber */
+            serialNumber?: string | null;
+            /** Sku */
+            sku?: string | null;
+            /** Sparepartsmonths */
+            sparePartsMonths?: number | null;
+            /** Warrantymonths */
+            warrantyMonths?: number | null;
+            /** Weightgrams */
+            weightGrams?: number | null;
+        };
+        /** Readiness */
+        Readiness: {
+            /** Issues */
+            issues: components["schemas"]["ReadinessIssue"][];
+            /** Ready */
+            ready: boolean;
+        };
+        /** ReadinessIssue */
+        ReadinessIssue: {
+            /** Code */
+            code: string;
+            /** Field */
+            field: string;
+            /** Message */
+            message: string;
         };
         /** Ready */
         Ready: {
@@ -70,6 +555,65 @@ export interface components {
              */
             status: "ready" | "degraded";
         };
+        /** TranslationIn */
+        TranslationIn: {
+            /** Careinstructions */
+            careInstructions?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Productname */
+            productName?: string | null;
+            /** Recyclinginstructions */
+            recyclingInstructions?: string | null;
+            /** Repairinstructions */
+            repairInstructions?: string | null;
+        };
+        /** TranslationOut */
+        TranslationOut: {
+            /** Careinstructions */
+            careInstructions?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "sq";
+            /** Productname */
+            productName?: string | null;
+            /** Recyclinginstructions */
+            recyclingInstructions?: string | null;
+            /** Repairinstructions */
+            repairInstructions?: string | null;
+        };
+        /** TranslationPut */
+        TranslationPut: {
+            /** Careinstructions */
+            careInstructions?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Expectedrevision */
+            expectedRevision: number;
+            /** Productname */
+            productName?: string | null;
+            /** Recyclinginstructions */
+            recyclingInstructions?: string | null;
+            /** Repairinstructions */
+            repairInstructions?: string | null;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Context */
+            ctx?: Record<string, never>;
+            /** Input */
+            input?: unknown;
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -79,6 +623,143 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    login_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    logout_api_v1_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    me_api_v1_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    dashboard_summary_api_v1_dashboard_summary_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardSummary"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     live_api_v1_health_live_get: {
         parameters: {
             query?: never;
@@ -125,6 +806,489 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Ready"];
                 };
+            };
+        };
+    };
+    list_products_api_v1_products_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+                /** @description Search SKU, model or product name */
+                q?: string | null;
+                status?: ("DRAFT" | "ARCHIVED") | null;
+            };
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_product_api_v1_products_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_product_api_v1_products__product_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path: {
+                /** @description Product id */
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archive_product_api_v1_products__product_id__delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path: {
+                /** @description Product id */
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_product_api_v1_products__product_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path: {
+                /** @description Product id */
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    put_materials_api_v1_products__product_id__materials_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path: {
+                /** @description Product id */
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialsPut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_readiness_api_v1_products__product_id__readiness_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path: {
+                /** @description Product id */
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Readiness"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    put_translation_api_v1_products__product_id__translations__language__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path: {
+                /** @description Product id */
+                product_id: string;
+                language: "en" | "sq";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TranslationPut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

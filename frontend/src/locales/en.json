@@ -1,15 +1,236 @@
 {
-  "app": { "name": "TrustPass", "tagline": "Digital product passports you can verify" },
-  "nav": { "dashboard": "Dashboard", "products": "Products", "login": "Sign in", "logout": "Sign out", "skipToContent": "Skip to content" },
-  "language": { "label": "Language", "sq": "Shqip", "en": "English" },
+  "app": {
+    "name": "TrustPass",
+    "tagline": "Digital product passports you can verify"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "products": "Products",
+    "login": "Sign in",
+    "logout": "Sign out",
+    "skipToContent": "Skip to content"
+  },
+  "language": {
+    "label": "Language",
+    "sq": "Shqip",
+    "en": "English"
+  },
   "home": {
     "title": "Trustworthy product information, from workshop to recycler",
     "body": "Manufacturers publish a digital passport for each product. Anyone can scan its QR code, read where it was made and what it is made of, and check that the data matches the record anchored on a blockchain.",
     "status": "System status"
   },
-  "status": { "checking": "Checking services…", "ready": "All services available", "degraded": "Some services are unavailable", "error": "Could not reach the TrustPass API" },
-  "placeholder": { "notBuilt": "This screen is planned and not implemented yet ({task})." },
-  "passport": { "title": "Product passport", "id": "Passport ID" },
-  "login": { "title": "Manufacturer sign in" },
-  "notFound": { "title": "Page not found", "back": "Back to home" }
+  "status": {
+    "checking": "Checking services…",
+    "ready": "All services available",
+    "degraded": "Some services are unavailable",
+    "error": "Could not reach the TrustPass API",
+    "DRAFT": "Draft",
+    "ARCHIVED": "Archived"
+  },
+  "placeholder": {
+    "notBuilt": "This screen is planned and not implemented yet ({task})."
+  },
+  "passport": {
+    "title": "Product passport",
+    "id": "Passport ID"
+  },
+  "login": {
+    "title": "Manufacturer sign in",
+    "intro": "Sign in to manage your product passports.",
+    "email": "Email",
+    "password": "Password",
+    "signingIn": "Signing in…",
+    "invalid": "The email or password is not correct.",
+    "throttled": "Too many failed attempts. Wait a few minutes and try again.",
+    "unavailable": "Sign-in is not available right now. Try again later.",
+    "expired": "Your session has ended. Please sign in again."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  },
+  "roles": {
+    "OWNER": "Owner",
+    "EDITOR": "Editor",
+    "PUBLISHER": "Publisher",
+    "VIEWER": "Viewer",
+    "undefined": ""
+  },
+  "common": {
+    "loading": "Loading…",
+    "loadFailed": "Could not load the data.",
+    "retry": "Try again",
+    "previous": "Back",
+    "next": "Next",
+    "yes": "Yes",
+    "no": "No",
+    "notSpecified": "Not specified"
+  },
+  "dashboard": {
+    "total": "Products",
+    "drafts": "Drafts",
+    "ready": "Drafts ready to publish",
+    "archived": "Archived",
+    "empty": "You have no products yet. Create your first product draft to start.",
+    "publishLater": "Publishing passports to the registry comes in the next phase."
+  },
+  "granularity": {
+    "ITEM": "Single item",
+    "BATCH": "Batch",
+    "MODEL": "Product model"
+  },
+  "products": {
+    "new": "New product",
+    "search": "Search",
+    "searchHint": "Name, SKU or model",
+    "status": "Status",
+    "allStatuses": "All",
+    "name": "Name",
+    "granularity": "Passport level",
+    "composition": "Composition",
+    "updated": "Last change",
+    "empty": "No products yet.",
+    "noMatches": "No products match your search.",
+    "caption": "Products ({total})",
+    "pagination": "Pages",
+    "page": "Page {page} of {pages}"
+  },
+  "composition": {
+    "help": "List every material. Shares must add up to exactly 100 %.",
+    "total": "Total: {total} %",
+    "exact": "complete",
+    "under": "{rest} % missing",
+    "over": "{extra} % too much",
+    "row": "Material {n}",
+    "name": "Material",
+    "percent": "Share (%)",
+    "recycled": "Recycled (%)",
+    "recycledHint": "Of this material. Leave empty if unknown.",
+    "origin": "Origin",
+    "fill": "Fill rest",
+    "remove": "Remove material {n}",
+    "add": "Add material"
+  },
+  "furniture": {
+    "TABLE": "Table",
+    "CHAIR": "Chair",
+    "BED": "Bed",
+    "CABINET": "Cabinet",
+    "SOFA": "Sofa",
+    "SHELF": "Shelf",
+    "DOOR": "Door",
+    "OTHER": "Other"
+  },
+  "fields": {
+    "productName": "Product name ({lang})",
+    "description": "Description ({lang})",
+    "sku": "SKU (your product code)",
+    "modelName": "Model name",
+    "granularity": "Passport level",
+    "serialNumber": "Serial number",
+    "batchNumber": "Batch number",
+    "gtin": "GTIN / barcode (optional)",
+    "furnitureType": "Furniture type",
+    "dimensions": "Dimensions (mm)",
+    "widthMm": "Width",
+    "depthMm": "Depth",
+    "heightMm": "Height",
+    "weightKg": "Weight (kg)",
+    "woodSpecies": "Wood species",
+    "originCountry": "Country of origin",
+    "manufacturedOn": "Manufacturing date",
+    "facilityName": "Facility name",
+    "facilityCity": "Facility city",
+    "facilityCountry": "Facility country",
+    "warrantyMonths": "Warranty (months)",
+    "sparePartsMonths": "Spare parts available (months)",
+    "disassemblable": "Can be taken apart without damage",
+    "assemblyRequired": "Assembly required",
+    "surfaceFinish": "Surface finish",
+    "careInstructions": "Care instructions ({lang})",
+    "repairInstructions": "Repair instructions ({lang})",
+    "recyclingInstructions": "Recycling instructions ({lang})"
+  },
+  "hints": {
+    "sku": "Unique within your organisation. Letters, digits and . _ - /",
+    "gtin": "8, 12, 13 or 14 digits",
+    "country": "Two-letter code, e.g. XK for Kosovo",
+    "woodSpecies": "Separate with commas",
+    "granularity": {
+      "ITEM": "One passport for one physical piece (needs a serial number).",
+      "BATCH": "One passport for a production batch (needs a batch number).",
+      "MODEL": "One passport for every piece of this model."
+    }
+  },
+  "validation": {
+    "required": "Required",
+    "skuFormat": "Use letters, digits and . _ - / only",
+    "gtinFormat": "Must be 8, 12, 13 or 14 digits",
+    "countryFormat": "Use a two-letter country code",
+    "futureDate": "Cannot be in the future",
+    "positiveNumber": "Enter a number greater than 0 (up to 3 decimals)",
+    "months": "Whole months, 0–600",
+    "positiveInteger": "Whole number greater than 0",
+    "percent": "Enter a share between 0.01 and 100 (up to 2 decimals)",
+    "compositionOver": "Materials add up to more than 100 %"
+  },
+  "readiness": {
+    "ARCHIVED": "Archived products cannot be published",
+    "NAME_MISSING": "Add a product name in Albanian or English",
+    "ORIGIN_MISSING": "Add the country of origin",
+    "FACILITY_MISSING": "Add the facility name, city and country",
+    "WEIGHT_MISSING": "Add the weight",
+    "WARRANTY_MISSING": "Add the warranty period",
+    "SERIAL_REQUIRED": "Single-item passports need a serial number",
+    "BATCH_REQUIRED": "Batch passports need a batch number",
+    "DATE_IN_FUTURE": "The manufacturing date is in the future",
+    "COMPOSITION_EMPTY": "Add at least one material",
+    "COMPOSITION_NOT_100": "Materials must add up to exactly 100 %",
+    "REPAIR_MISSING": "Add repair instructions",
+    "RECYCLING_MISSING": "Add recycling instructions",
+    "ATTRIBUTES_INVALID": "Furniture details are incomplete or invalid"
+  },
+  "editor": {
+    "untitled": "Untitled product",
+    "revision": "revision {rev}",
+    "updated": "changed {when}",
+    "saving": "Saving…",
+    "readOnly": "Read only",
+    "unsaved": "Unsaved changes",
+    "saved": "All changes saved",
+    "saveDraft": "Save draft",
+    "loadFailed": "Could not load this product.",
+    "reload": "Reload the latest version",
+    "confirmReload": "Reload the latest version? Your unsaved changes on this page will be lost.",
+    "confirmLeave": "You have unsaved changes. Leave this page anyway?",
+    "confirmArchive": "Archive this product? It will become read-only.",
+    "archive": "Archive product",
+    "archiveHint": "Archived products stay in your history but cannot be edited or published.",
+    "fixErrors": "Fix {n} problem(s) before saving:",
+    "stepsLabel": "Steps",
+    "stepN": "Step {n}",
+    "steps": {
+      "identity": "Product",
+      "origin": "Origin & facility",
+      "composition": "Materials",
+      "circularity": "Care & circularity",
+      "review": "Review"
+    },
+    "reviewSaveFirst": "Save the draft first to check whether it is ready to publish.",
+    "reviewUnsaved": "This check uses the last saved version. Save to include your latest changes.",
+    "ready": "This draft has everything a passport needs.",
+    "publishLater": "Publishing comes in the next phase.",
+    "notReady": "{n} thing(s) missing before this can be published:",
+    "errors": {
+      "conflict": "Someone else changed this product while you were editing. Your changes were not saved.",
+      "duplicateSku": "Another product already uses this SKU.",
+      "archived": "This product is archived and cannot be changed.",
+      "forbidden": "Your role does not allow changing products.",
+      "notFound": "This product no longer exists.",
+      "validation": "The server rejected some values:",
+      "network": "Could not reach the server. Your input is kept; try again.",
+      "generic": "Something went wrong. Your input is kept; try again."
+    }
+  }
 }

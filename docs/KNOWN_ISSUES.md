@@ -13,3 +13,5 @@ Upstream behaviours of DCAP.Web `v0.0.9` (source `341ddd7`). KI-01, KI-02, KI-06
 | KI-07 | High | API version ≠ on-chain index after a silent failure | CP-13 then a PUT | v4 ↔ idx 3 | v4 ↔ idx 2 (reproduced) | Store `onchain_index` per version | Mitigated by design (CP-13c) |
 | KI-08 | Low | `/find` returns one entry per version | find by passportId | unique TARs | duplicates | Deduplicate by `id` | Open |
 | KI-09 | Low | POST failure returns a 500 plain-text .NET stack trace | chain down | problem JSON | text/plain trace | Treat any 5xx as FAILED or UNKNOWN; never show it to users | Open |
+| KI-10 | Low | Login throttle and sessions are per API process | restart API or run 2 replicas | shared limit, revocable sessions | counters reset on restart; logout only clears the cookie | Single API process in the MVP; 8 h token TTL | Accepted (documented) |
+| KI-11 | Low | Albanian dates shown in English in the Claude built-in browser | `sq` locale | `8 dhj 2026` | `Dec 8, 2026` (`Intl.DateTimeFormat.supportedLocalesOf(['sq'])` is empty there) | Browser ICU limitation; check on a real phone (T-B05) | Open |
