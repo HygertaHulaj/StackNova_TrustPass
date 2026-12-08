@@ -5,13 +5,18 @@
   --color-brand: #145a49;        /* white text on brand: 8.11:1 */
   --color-brand-ink: #162b3a;    /* on surface: 13.78:1 */
   --color-accent: #24a878;       /* 3.02:1 on white: decorative / large graphics ONLY, never body text */
-  --color-accent-strong: #1b7f5b;/* 4.96:1 on white: text, links, buttons */
+  --color-accent-strong: #197655;/* 5.58:1 on white, 4.86:1 on its own 10 % tint (success boxes): text, links, buttons */
   --color-surface: #f7f9f8;
   --color-ink: #162b3a;
   --color-muted: #4b5b66;        /* on surface: 6.65:1 */
   --color-danger: #b42318;
   --color-warning: #8a5a00;
   --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+/* WCAG 2.3.3 / user preference: no spinning or sliding for people who ask for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
 :focus-visible {
@@ -24,7 +29,7 @@
 @utility tp-hint { @apply mt-1 text-xs text-muted; }
 @utility tp-error { @apply mt-1 text-sm text-danger; }
 @utility tp-input {
-    @apply block min-h-10 w-full rounded-md border border-muted/40 bg-white px-3 py-2 text-ink;
+    @apply block min-h-10 w-full rounded-md border border-muted/70 bg-white px-3 py-2 text-ink;
     @apply aria-invalid:border-danger disabled:bg-surface;
   }
 @utility tp-btn {
@@ -34,4 +39,6 @@
 @utility tp-btn-primary { @apply tp-btn bg-brand text-white hover:bg-brand-ink; }
 @utility tp-btn-secondary { @apply tp-btn border border-brand/30 bg-white text-brand-ink hover:bg-surface; }
 @utility tp-btn-danger { @apply tp-btn border border-danger/40 bg-white text-danger hover:bg-danger/5; }
+/* Text links and small buttons outside running text: at least 24 px high (WCAG 2.2, 2.5.8 Target Size) */
+@utility tp-link { @apply inline-flex min-h-6 items-center py-0.5 font-medium text-accent-strong underline underline-offset-2; }
 @utility tp-card { @apply rounded-lg border border-brand/10 bg-white p-4 shadow-sm md:p-6; }

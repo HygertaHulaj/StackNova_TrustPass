@@ -14,7 +14,7 @@ const { t } = useI18n()
       <RouterLink to="/" class="text-lg font-semibold text-brand">{{ t('app.name') }}</RouterLink>
       <div class="flex items-center gap-3">
         <LanguageSwitcher />
-        <RouterLink to="/login" class="text-sm font-medium text-accent-strong underline-offset-4 hover:underline">
+        <RouterLink to="/login" class="inline-flex min-h-8 items-center px-1 text-sm font-medium text-accent-strong underline-offset-4 hover:underline">
           {{ t('nav.login') }}
         </RouterLink>
       </div>

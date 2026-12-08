@@ -132,4 +132,37 @@ describe('PublishPanel', () => {
     expect(w.text()).toContain('Publishing version 1')
     expect(w.text()).not.toContain('is published and verified')
   })
+
+  const job = (status: string, errorCode: string | null) => ({
+    id: 'j', status, kind: 'CREATE', passportVersion: 1, checksum: 'a', errorCode, errorDetail: null,
+    createdAt: '', startedAt: null, finishedAt: null,
+  })
+
+  it('explains a FAILED publication in plain language and allows a new attempt', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(200, { ...state, lastJob: job('FAILED', 'REGISTRY_UNAVAILABLE') })))
+    const w = mountPanel('OWNER')
+    await flushPromises()
+    expect(w.get('[role="alert"]').text()).toContain('Version 1 was not published')
+    expect(w.text()).toContain('The registry was not reachable. Nothing was registered.')
+    expect(w.get('button.tp-btn-primary').attributes('disabled')).toBeUndefined()
+  })
+
+  it('UNKNOWN outcome blocks publishing and offers the registry check, never a silent retry', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(200, { ...state, activeJob: job('UNKNOWN', 'AMBIGUOUS_WRITE') })))
+    const w = mountPanel('OWNER')
+    await flushPromises()
+    expect(w.get('[role="alert"]').text()).toContain('We could not confirm the outcome')
+    expect(w.text()).toContain('Check the registry')
+    expect(w.get('button.tp-btn-primary').attributes('disabled')).toBeDefined()
+  })
+})
+
+describe('formatDate (Albanian written explicitly, UI audit F-12)', () => {
+  it('formats sq with Albanian month names and 24 h time, en with Intl', async () => {
+    const { formatDate } = await import('@/features/dates')
+    expect(formatDate('2026-12-08T00:00:00Z', 'date', 'sq')).toBe('8 dhjetor 2026')
+    expect(formatDate(new Date(2026, 0, 5, 9, 7), 'short', 'sq')).toBe('5 janar 2026, 09:07')
+    expect(formatDate('2026-12-08T00:00:00Z', 'date', 'en')).toBe('December 8, 2026')
+    expect(formatDate('not a date', 'short', 'sq')).toBe('')
+  })
 })

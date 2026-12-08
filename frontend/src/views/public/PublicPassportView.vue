@@ -2,13 +2,15 @@
 import { useQuery } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDates } from '@/features/dates'
 import { useRoute, useRouter } from 'vue-router'
 import VerificationCard from '@/components/VerificationCard.vue'
 import { countryName, pickText, type Localized } from '@/features/passport/display'
 import { ApiError, publicApi, type Verification } from '@/services/api'
 
 const props = defineProps<{ publicId: string }>()
-const { t, d, n, locale } = useI18n()
+const { t, n, locale } = useI18n()
+const { fd } = useDates()
 const route = useRoute()
 const router = useRouter()
 
@@ -102,7 +104,7 @@ async function checkCopy(): Promise<void> {
         <template v-if="attrs.furnitureType">{{ t(`furniture.${attrs.furnitureType}`) }} · </template>{{ doc.manufacturer.name }}
       </p>
       <p class="mt-3 text-sm">
-        {{ t('passport.versionLine', { v: p.passportVersion, total: p.currentVersion, date: d(new Date(p.publishedAt), 'short') }) }}
+        {{ t('passport.versionLine', { v: p.passportVersion, total: p.currentVersion, date: fd(p.publishedAt, 'short') }) }}
         <span v-if="!p.isCurrent" class="ml-2 rounded bg-warning/10 px-2 py-0.5 text-warning">{{ t('passport.oldVersion') }}</span>
         <span v-if="p.status === 'REVOKED'" class="ml-2 rounded bg-danger/10 px-2 py-0.5 text-danger">{{ t('passport.revoked') }}</span>
       </p>
@@ -127,8 +129,9 @@ async function checkCopy(): Promise<void> {
       <h2 id="origin-h" class="text-lg font-semibold text-brand-ink">{{ t('passport.origin') }}</h2>
       <dl class="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
         <div><dt class="text-sm text-muted">{{ t('fields.originCountry') }}</dt><dd>{{ countryName(doc.product.originCountry, locale) }}</dd></div>
-        <div v-if="doc.product.manufacturedOn"><dt class="text-sm text-muted">{{ t('fields.manufacturedOn') }}</dt><dd>{{ d(new Date(doc.product.manufacturedOn), 'date') }}</dd></div>
-        <div><dt class="text-sm text-muted">{{ t('passport.manufacturer') }}</dt><dd>{{ doc.manufacturer.name }} ({{ countryName(doc.manufacturer.countryCode, locale) }})</dd></div>
+        <div v-if="doc.product.manufacturedOn"><dt class="text-sm text-muted">{{ t('fields.manufacturedOn') }}</dt><dd>{{ fd(doc.product.manufacturedOn, 'date') }}</dd></div>
+        <div><dt class="text-sm text-muted">{{ t('passport.manufacturer') }}</dt><dd>{{ doc.manufacturer.name }} ({{ countryName(doc.manufacturer.countryCode, locale) }})</dd>
+          <dd class="text-xs text-muted">{{ t('passport.manufacturerDeclared') }}</dd></div>
         <div><dt class="text-sm text-muted">{{ t('passport.facility') }}</dt><dd>{{ doc.manufacturer.facility.name }}, {{ doc.manufacturer.facility.city }}, {{ countryName(doc.manufacturer.facility.countryCode, locale) }}</dd></div>
         <div v-if="doc.product.serialNumber"><dt class="text-sm text-muted">{{ t('fields.serialNumber') }}</dt><dd class="font-mono">{{ doc.product.serialNumber }}</dd></div>
         <div v-if="doc.product.batchNumber"><dt class="text-sm text-muted">{{ t('fields.batchNumber') }}</dt><dd class="font-mono">{{ doc.product.batchNumber }}</dd></div>
@@ -179,7 +182,7 @@ async function checkCopy(): Promise<void> {
       <h2 id="life-h" class="text-lg font-semibold text-brand-ink">{{ t('passport.lifecycle') }}</h2>
       <ol class="mt-3 space-y-3 border-l-2 border-accent pl-4">
         <li v-for="e in doc.lifecycleEvents" :key="e.eventId">
-          <p class="font-medium">{{ t(`events.types.${e.type}`) }} <span class="text-sm font-normal text-muted">· {{ d(new Date(e.occurredAt), 'short') }}</span></p>
+          <p class="font-medium">{{ t(`events.types.${e.type}`) }} <span class="text-sm font-normal text-muted">· {{ fd(e.occurredAt, 'short') }}</span></p>
           <p v-if="text(e.description)" class="text-sm">{{ text(e.description) }}</p>
           <p class="text-xs text-muted">{{ e.actor }}</p>
         </li>
@@ -190,10 +193,10 @@ async function checkCopy(): Promise<void> {
       <h2 id="hist-h" class="text-lg font-semibold text-brand-ink">{{ t('passport.history') }}</h2>
       <ul class="mt-3 divide-y divide-brand/5">
         <li v-for="v in p.versions" :key="v.passportVersion" class="flex flex-wrap items-center justify-between gap-2 py-2">
-          <span>v{{ v.passportVersion }} · {{ d(new Date(v.publishedAt), 'short') }}
+          <span>v{{ v.passportVersion }} · {{ fd(v.publishedAt, 'short') }}
             <span v-if="v.passportVersion === p.currentVersion" class="text-sm text-accent-strong"> · {{ t('passport.current') }}</span></span>
-          <button v-if="v.passportVersion !== p.passportVersion" type="button" class="text-sm text-accent-strong underline" @click="showVersion(v.passportVersion)">
-            {{ t('passport.viewVersion') }}
+          <button v-if="v.passportVersion !== p.passportVersion" type="button" class="tp-link px-1 text-sm" @click="showVersion(v.passportVersion)">
+            {{ t('passport.viewVersion', { v: v.passportVersion }) }}
           </button>
           <span v-else class="text-sm text-muted">{{ t('passport.viewing') }}</span>
         </li>
@@ -224,8 +227,8 @@ async function checkCopy(): Promise<void> {
       <img :src="publicApi.qrUrl(p.publicId, 'svg')" :alt="t('publish.qrAlt', { id: p.publicId })" class="mx-auto mt-3 h-44 w-44" />
       <p class="mt-1 text-sm text-muted">{{ t('passport.qrHelp') }}</p>
       <div class="mt-2 flex justify-center gap-4 text-sm">
-        <a :href="publicApi.qrUrl(p.publicId, 'png')" :download="`${p.publicId}.png`" class="text-accent-strong underline">PNG</a>
-        <a :href="publicApi.qrUrl(p.publicId, 'svg')" :download="`${p.publicId}.svg`" class="text-accent-strong underline">SVG</a>
+        <a :href="publicApi.qrUrl(p.publicId, 'png')" :download="`${p.publicId}.png`" class="tp-link px-1">PNG</a>
+        <a :href="publicApi.qrUrl(p.publicId, 'svg')" :download="`${p.publicId}.svg`" class="tp-link px-1">SVG</a>
       </div>
     </section>
   </article>

@@ -28,7 +28,7 @@ async function signOut(): Promise<void> {
         <li><RouterLink to="/app/products" class="block rounded px-3 py-2 hover:bg-white/10" active-class="bg-white/15">{{ t('nav.products') }}</RouterLink></li>
       </ul>
     </nav>
-    <div class="flex-1">
+    <div class="min-w-0 flex-1">
       <header class="flex flex-wrap items-center justify-end gap-3 border-b border-brand/10 bg-white px-4 py-3">
         <div v-if="auth.me" class="mr-auto text-sm">
           <span class="font-medium text-brand-ink">{{ auth.membership?.organizationName }}</span>

@@ -2,12 +2,14 @@
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDates } from '@/features/dates'
 import { shortHash } from '@/features/passport/display'
 import { api, ApiError, publicApi } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 
 const props = defineProps<{ productId: string; draftRevision: number; ready: boolean; hasUnsavedChanges: boolean; archived: boolean }>()
-const { t, d } = useI18n()
+const { t } = useI18n()
+const { fd } = useDates()
 const auth = useAuthStore()
 const queryClient = useQueryClient()
 
@@ -35,7 +37,11 @@ watch(
 watch(
   () => last.value?.status,
   (now, before) => {
-    if (before && now !== before) void queryClient.invalidateQueries({ queryKey: ['products'] })
+    if (before && now !== before) {
+      void queryClient.invalidateQueries({ queryKey: ['products'] })
+      // events now carry the version they were first published in ("not published yet" → "in version n")
+      void queryClient.invalidateQueries({ queryKey: ['events', props.productId] })
+    }
   },
 )
 
@@ -90,9 +96,9 @@ async function reconcile(): Promise<void> {
     <p v-if="state.isPending.value" class="mt-2 text-muted" role="status">{{ t('common.loading') }}</p>
     <p v-else-if="state.isError.value" class="mt-2 text-danger" role="alert">{{ t('common.loadFailed') }}</p>
     <template v-else-if="s">
-      <div aria-live="polite">
-        <p v-if="running" class="mt-3 flex items-center gap-2 rounded-md bg-surface p-3 text-brand-ink" role="status">
-          <span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" aria-hidden="true" />
+      <div>
+        <p v-if="running" class="mt-3 flex items-center gap-2 rounded-md bg-surface p-3 text-brand-ink" role="status" data-testid="publish-status">
+          <span class="inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-brand border-t-transparent" aria-hidden="true" />
           {{ t(`publish.job.${active?.status}`, { n: active?.passportVersion }) }}
         </p>
         <div v-else-if="active?.status === 'UNKNOWN'" class="mt-3 rounded-md bg-warning/10 p-3 text-sm text-warning" role="alert">
@@ -106,7 +112,7 @@ async function reconcile(): Promise<void> {
           {{ t('publish.failed', { n: last.passportVersion }) }}
           <span class="block">{{ $te(`publish.codes.${last.errorCode}`) ? t(`publish.codes.${last.errorCode}`) : last.errorCode }}</span>
         </p>
-        <p v-else-if="last?.status === 'SUCCEEDED'" class="mt-3 rounded-md bg-accent-strong/10 p-3 text-sm text-accent-strong">
+        <p v-else-if="last?.status === 'SUCCEEDED'" class="mt-3 rounded-md bg-accent-strong/10 p-3 text-sm text-accent-strong" role="status">
           ✓ {{ t('publish.succeeded', { n: last.passportVersion }) }}
         </p>
       </div>
@@ -125,32 +131,34 @@ async function reconcile(): Promise<void> {
           <img :src="publicApi.qrUrl(s.passport.publicId, 'svg')" :alt="t('publish.qrAlt', { id: s.passport.publicId })" class="mx-auto h-40 w-40" />
           <figcaption class="mt-1 font-mono text-xs">{{ s.passport.publicId }}</figcaption>
           <div class="mt-2 flex justify-center gap-3 text-sm">
-            <a :href="publicApi.qrUrl(s.passport.publicId, 'png')" :download="`${s.passport.publicId}.png`" class="text-accent-strong underline">PNG</a>
-            <a :href="publicApi.qrUrl(s.passport.publicId, 'svg')" :download="`${s.passport.publicId}.svg`" class="text-accent-strong underline">SVG</a>
+            <a :href="publicApi.qrUrl(s.passport.publicId, 'png')" :download="`${s.passport.publicId}.png`" class="tp-link px-1">PNG</a>
+            <a :href="publicApi.qrUrl(s.passport.publicId, 'svg')" :download="`${s.passport.publicId}.svg`" class="tp-link px-1">SVG</a>
           </div>
         </figure>
-        <div>
-          <a :href="s.passport.publicUrl" target="_blank" rel="noopener" class="font-medium text-accent-strong underline">{{ t('publish.openPublic') }} ↗</a>
+        <div class="min-w-0">
+          <a :href="s.passport.publicUrl" target="_blank" rel="noopener" class="tp-link">{{ t('publish.openPublic') }} ↗</a>
           <p v-if="s.hasUnpublishedChanges" class="mt-2 text-sm text-warning">{{ t('publish.pendingChanges') }}</p>
           <h3 class="mt-4 text-sm font-semibold text-brand-ink">{{ t('publish.history') }}</h3>
-          <table class="mt-2 w-full text-left text-sm">
+          <div class="mt-2 overflow-x-auto">
+          <table class="w-full text-left text-sm">
             <thead class="text-muted">
               <tr>
                 <th scope="col" class="py-1 pr-3 font-medium">{{ t('publish.version') }}</th>
                 <th scope="col" class="py-1 pr-3 font-medium">{{ t('publish.date') }}</th>
                 <th scope="col" class="py-1 pr-3 font-medium">{{ t('publish.checksum') }}</th>
-                <th scope="col" class="py-1 font-medium">{{ t('publish.onchainIndex') }}</th>
+                <th scope="col" class="hidden py-1 font-medium sm:table-cell">{{ t('publish.onchainIndex') }}</th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="v in s.versions" :key="v.passportVersion" class="border-t border-brand/5">
                 <td class="py-1 pr-3">v{{ v.passportVersion }}</td>
-                <td class="py-1 pr-3">{{ d(new Date(v.publishedAt), 'short') }}</td>
+                <td class="py-1 pr-3">{{ fd(v.publishedAt, 'short') }}</td>
                 <td class="py-1 pr-3 font-mono text-xs" :title="v.checksum">{{ shortHash(v.checksum) }}</td>
-                <td class="py-1">{{ v.onchainIndex }}</td>
+                <td class="hidden py-1 sm:table-cell">{{ v.onchainIndex }}</td>
               </tr>
             </tbody>
           </table>
+          </div>
           <p class="mt-2 break-all font-mono text-xs text-muted">TAR: {{ s.passport.tarId }}</p>
         </div>
       </div>

@@ -2,11 +2,13 @@
 import { useQuery } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDates } from '@/features/dates'
 import { api, ApiError, type LifecycleEventIn } from '@/services/api'
 
 const props = defineProps<{ productId: string; draftRevision: number; canWrite: boolean }>()
 const emit = defineEmits<{ changed: [] }>()
-const { t, d, locale } = useI18n()
+const { t, locale } = useI18n()
+const { fd } = useDates()
 const TYPES = ['MANUFACTURED', 'INSPECTED', 'REPAIRED', 'MAINTAINED', 'RECYCLED'] as const
 
 const list = useQuery({ queryKey: computed(() => ['events', props.productId]), queryFn: () => api.events(props.productId) })
@@ -62,12 +64,12 @@ async function remove(id: string): Promise<void> {
     <ol v-if="list.data.value?.length" class="mt-3 space-y-2">
       <li v-for="e in list.data.value" :key="e.id" class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
         <span class="font-medium">{{ t(`events.types.${e.type}`) }}</span>
-        <span class="text-muted">{{ d(new Date(e.occurredAt), 'short') }}</span>
+        <span class="text-muted">{{ fd(e.occurredAt, 'short') }}</span>
         <span>{{ (locale === 'sq' ? e.descriptionSq ?? e.descriptionEn : e.descriptionEn ?? e.descriptionSq) ?? '' }}</span>
         <span class="rounded bg-surface px-2 text-xs" :class="e.firstPublishedVersion ? 'text-accent-strong' : 'text-warning'">
           {{ e.firstPublishedVersion ? t('events.publishedIn', { n: e.firstPublishedVersion }) : t('events.notPublished') }}
         </span>
-        <button v-if="canWrite && !e.firstPublishedVersion" type="button" class="text-xs text-danger underline" @click="remove(e.id)">
+        <button v-if="canWrite && !e.firstPublishedVersion" type="button" class="inline-flex min-h-6 items-center px-1 text-sm text-danger underline" @click="remove(e.id)">
           {{ t('events.delete') }}
         </button>
       </li>

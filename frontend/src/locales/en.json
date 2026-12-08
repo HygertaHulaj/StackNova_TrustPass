@@ -18,7 +18,13 @@
   "home": {
     "title": "Trustworthy product information, from workshop to recycler",
     "body": "Manufacturers publish a digital passport for each product. Anyone can scan its QR code, read where it was made and what it is made of, and check that the data matches the record anchored on a blockchain.",
-    "status": "System status"
+    "status": "System status",
+    "deps": {
+      "blockchain": "Blockchain",
+      "registry": "Compellio Registry"
+    },
+    "depOk": "available",
+    "depDown": "not available"
   },
   "status": {
     "checking": "Checking services…",
@@ -55,10 +61,11 @@
     "lifecycle": "Product history",
     "history": "Version history",
     "current": "current",
-    "viewVersion": "View",
+    "viewVersion": "View version {v}",
     "viewing": "shown",
     "qr": "QR code",
-    "qrHelp": "The QR code always opens the latest version of this passport."
+    "qrHelp": "The QR code always opens the latest version of this passport.",
+    "manufacturerDeclared": "Declared by the manufacturer. TrustPass does not independently verify the manufacturer's identity."
   },
   "login": {
     "title": "Manufacturer sign in",
@@ -120,7 +127,9 @@
     "pagination": "Pages",
     "page": "Page {page} of {pages}",
     "passport": "Passport",
-    "notPublished": "Not published"
+    "notPublished": "Not published",
+    "active": "Active",
+    "publishedVersion": "Published v{n}"
   },
   "composition": {
     "help": "List every material. Shares must add up to exactly 100 %.",
@@ -256,7 +265,11 @@
       "validation": "The server rejected some values:",
       "network": "Could not reach the server. Your input is kept; try again.",
       "generic": "Something went wrong. Your input is kept; try again."
-    }
+    },
+    "publishedBadge": "Published: version {n}",
+    "unpublishedChanges": "has unpublished changes",
+    "neverPublished": "Not published yet",
+    "publishing": "Publishing…"
   },
   "publish": {
     "title": "Publish passport",
