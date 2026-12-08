@@ -18,8 +18,8 @@ export const i18n = createI18n({
   fallbackLocale: 'en',
   messages: { en, sq },
   datetimeFormats: {
-    en: { short: { dateStyle: 'medium', timeStyle: 'short' } },
-    sq: { short: { dateStyle: 'medium', timeStyle: 'short' } },
+    en: { short: { dateStyle: 'medium', timeStyle: 'short' }, date: { dateStyle: 'long', timeZone: 'UTC' } },
+    sq: { short: { dateStyle: 'medium', timeStyle: 'short' }, date: { dateStyle: 'long', timeZone: 'UTC' } },
   },
 })
 

@@ -41,6 +41,5 @@ const cards = computed(() => {
     <p v-if="summary.data.value && summary.data.value.totalProducts === 0" class="tp-card mt-6 text-muted">
       {{ t('dashboard.empty') }}
     </p>
-    <p class="mt-6 text-sm text-muted">{{ t('dashboard.publishLater') }}</p>
   </section>
 </template>

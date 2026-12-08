@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import CompositionEditor from '@/components/CompositionEditor.vue'
 import FormField from '@/components/FormField.vue'
+import LifecycleEvents from '@/components/LifecycleEvents.vue'
+import PublishPanel from '@/components/PublishPanel.vue'
 import {
   dirtySections, emptyForm, FURNITURE_TYPES, fromProduct, GRANULARITIES, LANGS, toCreate, toFields, toMaterials,
   toTranslation, validate, type ProductForm,
@@ -68,6 +70,13 @@ async function load(): Promise<void> {
   }
 }
 onMounted(load)
+
+/** After a lifecycle event changes the server revision: update it without touching the user's unsaved input. */
+async function refreshSaved(): Promise<void> {
+  if (!props.id) return
+  saved.value = await api.getProduct(props.id)
+  await queryClient.invalidateQueries({ queryKey: ['readiness', props.id] })
+}
 // The same component instance serves new → created → other product; reload only when the id really changes.
 watch(
   () => props.id,
@@ -347,7 +356,6 @@ const title = computed(() => {
             <p v-else-if="readiness.isError.value" class="text-danger" role="alert">{{ t('common.loadFailed') }}</p>
             <div v-else-if="readiness.data.value?.ready" class="rounded-md bg-accent-strong/10 p-4 text-accent-strong">
               <p class="font-medium">✓ {{ t('editor.ready') }}</p>
-              <p class="mt-1 text-sm">{{ t('editor.publishLater') }}</p>
             </div>
             <div v-else-if="readiness.data.value">
               <p class="font-medium text-brand-ink">{{ t('editor.notReady', { n: readiness.data.value.issues.length }) }}</p>
@@ -362,6 +370,12 @@ const title = computed(() => {
                 </li>
               </ul>
             </div>
+            <template v-if="saved">
+              <LifecycleEvents class="mt-6" :product-id="saved.id" :draft-revision="saved.draftRevision"
+                :can-write="auth.canWrite && saved.status === 'DRAFT'" @changed="refreshSaved" />
+              <PublishPanel class="mt-6" :product-id="saved.id" :draft-revision="saved.draftRevision"
+                :ready="!!readiness.data.value?.ready" :has-unsaved-changes="hasChanges" :archived="saved.status === 'ARCHIVED'" />
+            </template>
             <div v-if="saved && saved.status === 'DRAFT' && auth.canWrite" class="mt-8 border-t border-brand/10 pt-4">
               <button type="button" class="tp-btn-danger" @click="archive">{{ t('editor.archive') }}</button>
               <p class="tp-hint">{{ t('editor.archiveHint') }}</p>

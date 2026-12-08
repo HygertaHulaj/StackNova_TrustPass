@@ -43,7 +43,7 @@ Argon2id. HttpOnly SameSite=Strict JWT cookie. Every private query is scoped by 
 Update docs/PROJECT_STATUS.md, docs/TASK_BOARD.md, a per-session handover in docs/handovers/<dev>/, and the relevant technical docs at the end of every task. Docs describe **what exists**. Planned work is labelled as planned.
 
 ## Commands
-See README.md "Getting started": compose up, `alembic upgrade head`, `python -m app.scripts.seed`, pytest (needs the `trustpass_test` DB), `npm run gen:api`, vitest.
+See README.md "Getting started": compose up, `alembic upgrade head`, `python -m app.scripts.seed`, pytest (needs the `trustpass_test` DB), `pytest -m compellio` (real stack), the worker `python -m app.workers.publication`, `npm run gen:api`, vitest.
 
 ## Prohibited
 Inventing requirements, endpoints, ABI signatures or test results. Mock blockchain on the demo path. Mainnet. Reusing the public Anvil key on a live network. `docker compose down -v` on a working environment without approval. Claims of EU certification or physical authenticity. Invented partnerships or manufacturer data. BCBCTI, STIX, TAXII, tokens, NFTs, or custom contracts.

@@ -33,7 +33,32 @@
   },
   "passport": {
     "title": "Product passport",
-    "id": "Passport ID"
+    "id": "Passport ID",
+    "notFound": "Passport not found",
+    "notFoundHelp": "Check the code. Only published passports can be viewed.",
+    "versionLine": "Version {v} of {total} · published {date}",
+    "oldVersion": "Older version",
+    "revoked": "Revoked",
+    "origin": "Origin and manufacturing",
+    "manufacturer": "Manufacturer",
+    "facility": "Facility",
+    "materials": "Materials",
+    "recycled": "{p} % of this material is recycled",
+    "details": "Product details",
+    "circularity": "Care, repair and recycling",
+    "warranty": "Warranty",
+    "spareParts": "Spare parts available",
+    "months": "{n} months",
+    "care": "Care",
+    "repair": "Repair",
+    "recycling": "Recycling",
+    "lifecycle": "Product history",
+    "history": "Version history",
+    "current": "current",
+    "viewVersion": "View",
+    "viewing": "shown",
+    "qr": "QR code",
+    "qrHelp": "The QR code always opens the latest version of this passport."
   },
   "login": {
     "title": "Manufacturer sign in",
@@ -72,8 +97,7 @@
     "drafts": "Drafts",
     "ready": "Drafts ready to publish",
     "archived": "Archived",
-    "empty": "You have no products yet. Create your first product draft to start.",
-    "publishLater": "Publishing passports to the registry comes in the next phase."
+    "empty": "You have no products yet. Create your first product draft to start."
   },
   "granularity": {
     "ITEM": "Single item",
@@ -94,7 +118,9 @@
     "noMatches": "No products match your search.",
     "caption": "Products ({total})",
     "pagination": "Pages",
-    "page": "Page {page} of {pages}"
+    "page": "Page {page} of {pages}",
+    "passport": "Passport",
+    "notPublished": "Not published"
   },
   "composition": {
     "help": "List every material. Shares must add up to exactly 100 %.",
@@ -220,7 +246,6 @@
     "reviewSaveFirst": "Save the draft first to check whether it is ready to publish.",
     "reviewUnsaved": "This check uses the last saved version. Save to include your latest changes.",
     "ready": "This draft has everything a passport needs.",
-    "publishLater": "Publishing comes in the next phase.",
     "notReady": "{n} thing(s) missing before this can be published:",
     "errors": {
       "conflict": "Someone else changed this product while you were editing. Your changes were not saved.",
@@ -232,5 +257,136 @@
       "network": "Could not reach the server. Your input is kept; try again.",
       "generic": "Something went wrong. Your input is kept; try again."
     }
+  },
+  "publish": {
+    "title": "Publish passport",
+    "button": "Publish passport",
+    "updateButton": "Publish version {n}",
+    "confirm": "Publish version {n}? It is written to the Compellio Registry and anchored on the blockchain. Published versions cannot be changed or deleted.",
+    "explain": "Publishing freezes the current saved draft, registers it with the Compellio Registry and then checks the blockchain independently. Only a confirmed version becomes public.",
+    "blocked": {
+      "role": "Only owners and publishers can publish.",
+      "archived": "Archived products cannot be published.",
+      "unsaved": "Save your changes first.",
+      "notReady": "Complete the missing items above first.",
+      "active": "A publication is in progress.",
+      "noChanges": "No changes since the last published version."
+    },
+    "job": {
+      "QUEUED": "Version {n} is queued…",
+      "PROCESSING": "Publishing version {n}: writing to the registry and checking the blockchain…"
+    },
+    "unknown": {
+      "title": "We could not confirm the outcome",
+      "body": "The registry may or may not have received this version. To avoid duplicates it is not retried automatically. The previous version stays public.",
+      "check": "Check the registry"
+    },
+    "failed": "Version {n} was not published. The previous version (if any) stays public. You can try again.",
+    "succeeded": "Version {n} is published and verified on the blockchain.",
+    "codes": {
+      "CHAIN_UNAVAILABLE": "The blockchain was not reachable. Nothing was sent.",
+      "REGISTRY_UNAVAILABLE": "The registry was not reachable. Nothing was registered.",
+      "REGISTRY_REJECTED": "The registry rejected the passport.",
+      "REGISTRY_ONCHAIN_DIVERGENCE": "The registry answered, but the blockchain does not hold this version, so it was not published.",
+      "NOT_IN_REGISTRY": "The registry has no record of this version. You can publish again.",
+      "TAR_NOT_FOUND": "The registry record for this passport was not found.",
+      "WRONG_NETWORK": "The blockchain network is not the expected one."
+    },
+    "errors": {
+      "publication_in_progress": "A publication is already in progress.",
+      "no_changes": "Nothing changed since the last version.",
+      "not_ready": "The product is not ready to publish.",
+      "revision_conflict": "The product changed meanwhile. Reload and try again.",
+      "reconcile_unavailable": "The registry or blockchain is not reachable right now. Try again later.",
+      "generic": "Something went wrong. Try again."
+    },
+    "qrAlt": "QR code for passport {id}",
+    "openPublic": "Open the public passport",
+    "pendingChanges": "The draft has changes that are not published yet.",
+    "history": "Published versions",
+    "version": "Version",
+    "date": "Published",
+    "checksum": "Checksum",
+    "onchainIndex": "On-chain index"
+  },
+  "events": {
+    "title": "Lifecycle events",
+    "help": "Repairs, inspections and other events. They become public with the next published version.",
+    "none": "No events yet.",
+    "type": "Event",
+    "when": "Date and time",
+    "description": "Description ({lang})",
+    "add": "Add event",
+    "delete": "Remove",
+    "confirmDelete": "Remove this unpublished event?",
+    "publishedIn": "in version {n}",
+    "notPublished": "not published yet",
+    "invalid": "Check the date (it cannot be in the future).",
+    "types": {
+      "MANUFACTURED": "Manufactured",
+      "INSPECTED": "Inspected",
+      "REPAIRED": "Repaired",
+      "MAINTAINED": "Maintained",
+      "RECYCLED": "Recycled"
+    }
+  },
+  "verify": {
+    "title": "Blockchain verification",
+    "intro": "We recalculate the fingerprint (SHA-256) of the data shown here and compare it with the fingerprint stored on the blockchain when it was published.",
+    "checking": "Checking the blockchain…",
+    "failed": "The check could not be run.",
+    "again": "Check again",
+    "limits": "A match proves the data shown is exactly what the manufacturer published and has not been changed since. It does not prove that the declarations are true, that the physical item is genuine, or that the product meets any regulation. This demo uses a local test blockchain.",
+    "status": {
+      "VERIFIED": "Verified",
+      "MISMATCH": "Does not match",
+      "UNAVAILABLE": "Check not possible right now",
+      "NOT_REGISTERED": "Not found on the blockchain",
+      "INVALID_PROOF": "Invalid proof"
+    },
+    "explain": {
+      "VERIFIED": "The data of version {v} matches the fingerprint on the blockchain.",
+      "MISMATCH": "The data of version {v} differs from what was anchored on the blockchain.",
+      "UNAVAILABLE": "The blockchain could not be reached. This is not a failed check; try again later.",
+      "NOT_REGISTERED": "No matching record exists on the blockchain.",
+      "INVALID_PROOF": "The stored proof data is not valid.",
+      "VERIFIEDTamper": "Your copy is identical to version {v} as anchored on the blockchain.",
+      "MISMATCHTamper": "Your copy differs from version {v}: any change, however small, changes the fingerprint.",
+      "UNAVAILABLETamper": "The blockchain could not be reached; try again.",
+      "NOT_REGISTEREDTamper": "No matching record exists on the blockchain.",
+      "INVALID_PROOFTamper": "The stored proof data is not valid."
+    },
+    "changed": "Changed:",
+    "details": "Technical details",
+    "calculated": "Calculated fingerprint",
+    "onchain": "Fingerprint on the blockchain",
+    "method": "Method",
+    "chain": "Chain ID",
+    "localChain": "local test chain",
+    "contract": "Contract",
+    "index": "On-chain index",
+    "registryVersion": "registry version",
+    "registryCopy": "Registry copy",
+    "copy": {
+      "MATCH": "identical to this data",
+      "MISMATCH": "different",
+      "UNAVAILABLE": "not reachable",
+      "NOT_CHECKED": "not checked"
+    },
+    "checkedAt": "Checked at",
+    "errorCode": "Error code",
+    "document": "document"
+  },
+  "tamper": {
+    "title": "Try it: change the data",
+    "intro": "Edit a copy of this passport and check it. The fingerprint changes and the check fails. Your copy is never saved, and the published record cannot be changed this way.",
+    "show": "Open the test",
+    "hide": "Close the test",
+    "label": "Copy of version {v} (JSON)",
+    "quickEdit": "Change one material share",
+    "check": "Check my copy",
+    "invalidJson": "This is not valid JSON.",
+    "failed": "The check could not be run.",
+    "note": "The check runs on the server: it computes SHA-256 over the RFC 8785 canonical form of your copy and reads the anchored fingerprint from the blockchain."
   }
 }

@@ -76,6 +76,7 @@ const displayName = (name: Record<string, string>, sku: string) =>
             <th scope="col" class="px-4 py-3 font-medium">{{ t('products.composition') }}</th>
             <th scope="col" class="px-4 py-3 font-medium">{{ t('products.updated') }}</th>
             <th scope="col" class="px-4 py-3 font-medium">{{ t('products.status') }}</th>
+            <th scope="col" class="px-4 py-3 font-medium">{{ t('products.passport') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -92,6 +93,12 @@ const displayName = (name: Record<string, string>, sku: string) =>
             </td>
             <td class="px-4 py-3">{{ d(new Date(p.updatedAt), 'short') }}</td>
             <td class="px-4 py-3">{{ t(`status.${p.status}`) }}</td>
+            <td class="px-4 py-3">
+              <a v-if="p.publicId" :href="`/p/${p.publicId}`" target="_blank" rel="noopener" class="text-accent-strong underline">
+                v{{ p.publishedVersion }} ↗
+              </a>
+              <span v-else class="text-muted">{{ t('products.notPublished') }}</span>
+            </td>
           </tr>
         </tbody>
       </table>

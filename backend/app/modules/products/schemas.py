@@ -132,6 +132,8 @@ class ProductSummary(CamelModel):
     draft_revision: int
     composition_total_basis_points: int
     updated_at: datetime
+    published_version: int | None = None
+    public_id: str | None = None
 
 
 class ProductPage(CamelModel):

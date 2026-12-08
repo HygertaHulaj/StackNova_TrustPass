@@ -72,7 +72,7 @@ sequenceDiagram
   participant W as Worker
   participant R as Registry
   participant C as Chain
-  UI->>API: POST /passports/{id}/publish (expected draft_revision)
+  UI->>API: POST /products/{id}/publish (expected draft_revision) [implemented path; passport created on first publish]
   API->>API: authz (PUBLISHER), readiness, build payload
   API->>API: canonical = JCS(payload); checksum = sha256(canonical)
   API->>DB: insert publication_job(QUEUED, canonical, checksum) [unique active job per passport]
