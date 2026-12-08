@@ -1,0 +1,14 @@
+[
+  {"type":"function","name":"getChecksum","stateMutability":"view","inputs":[{"name":"version_","type":"uint256"}],"outputs":[{"name":"","type":"bytes32"}]},
+  {"type":"function","name":"totalVersions","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"uint256"}]},
+  {"type":"function","name":"hasVersion","stateMutability":"view","inputs":[{"name":"version_","type":"uint256"}],"outputs":[{"name":"","type":"bool"}]},
+  {"type":"function","name":"hasChecksum","stateMutability":"view","inputs":[{"name":"checksum_","type":"bytes32"}],"outputs":[{"name":"","type":"bool"}]},
+  {"type":"function","name":"getVersion","stateMutability":"view","inputs":[{"name":"checksum_","type":"bytes32"}],"outputs":[{"name":"","type":"uint256"}]},
+  {"type":"function","name":"dataUri","stateMutability":"view","inputs":[{"name":"","type":"uint256"}],"outputs":[{"name":"","type":"string"}]},
+  {"type":"function","name":"owner","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"address"}]},
+  {"type":"function","name":"isTransferred","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"bool"}]},
+  {"type":"function","name":"successor","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"string"}]},
+  {"type":"function","name":"predecessor","stateMutability":"view","inputs":[],"outputs":[{"name":"","type":"string"}]},
+  {"type":"function","name":"supportsInterface","stateMutability":"view","inputs":[{"name":"interfaceId","type":"bytes4"}],"outputs":[{"name":"","type":"bool"}]},
+  {"type":"event","name":"Updated","anonymous":false,"inputs":[{"name":"version","type":"uint256","indexed":true},{"name":"checksum","type":"string","indexed":false}]}
+]

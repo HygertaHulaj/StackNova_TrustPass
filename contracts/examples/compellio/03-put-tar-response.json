@@ -1,0 +1,58 @@
+{
+  "status": 201,
+  "seconds": 0.11,
+  "response": {
+    "id": "urn:tar:eip155.31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "receipt": "c0616600-7767-4df5-8e7f-0b4039493a73",
+    "data": {
+      "circularity": {
+        "repairInstructions": {
+          "en": "Replace damaged fasteners.",
+          "sq": "Zëvendësoni lidhëset e dëmtuara; çdo pjesë."
+        }
+      },
+      "composition": [
+        {
+          "material": "Oak wood",
+          "percentageBasisPoints": 8500
+        },
+        {
+          "material": "Steel",
+          "percentageBasisPoints": 1000
+        },
+        {
+          "material": "Other",
+          "percentageBasisPoints": 500
+        }
+      ],
+      "granularity": "ITEM",
+      "lifecycleEvents": [
+        {
+          "description": {
+            "en": "Leg fastener replaced"
+          },
+          "occurredAt": "2026-12-08T10:00:00Z",
+          "type": "REPAIRED"
+        }
+      ],
+      "passportId": "TP-PROOF-a43eb238",
+      "product": {
+        "name": {
+          "en": "Oak Dining Table (synthetic test data)",
+          "sq": "Tavolinë ngrënieje nga lisi (të dhëna testuese)"
+        },
+        "originCountry": "XK",
+        "serialNumber": "PROOF-a43eb238",
+        "sku": "PROOF-OAK-01",
+        "warrantyMonths": 60,
+        "weightGrams": 42000
+      },
+      "schemaVersion": "0.1.0-proof",
+      "status": "ACTIVE",
+      "type": "DigitalProductPassport"
+    },
+    "checksum": "0x650C421878455681016F19DD352EF32D771B6BD944714493D63E631AD0D442E4",
+    "version": 2,
+    "_sdHashes": null
+  }
+}

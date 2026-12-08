@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trustpass.example/schemas/passport-v1.schema.json",
+  "title": "TrustPass Digital Product Passport v1 (application schema; NOT an official Compellio or EU schema)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "type", "passportId", "passportVersion", "publicationId", "publishedAt", "granularity", "status", "product", "manufacturer", "composition", "circularity", "complianceEvidence", "lifecycleEvents"],
+  "properties": {
+    "@context": { "type": "string", "pattern": "^urn:tar:eip155\\.[0-9]+:0x[0-9a-f]{40}$", "description": "Optional TAR profile id (P1); environment-specific" },
+    "schemaVersion": { "const": "1.0.0" },
+    "type": { "const": "DigitalProductPassport" },
+    "passportId": { "$ref": "#/$defs/publicId" },
+    "passportVersion": { "type": "integer", "minimum": 1, "description": "TrustPass version number (not the Registry version, not the on-chain index)" },
+    "publicationId": { "type": "string", "format": "uuid", "description": "Publication job id; unique per publish attempt, used to reconcile ambiguous writes via /TAR/find" },
+    "publishedAt": { "$ref": "#/$defs/utcDateTime" },
+    "previousChecksum": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the previous version (absent for version 1): hash-chains versions" },
+    "granularity": { "enum": ["MODEL", "BATCH", "ITEM"] },
+    "status": { "enum": ["ACTIVE", "REVOKED"] },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sku", "category", "name", "originCountry", "weightGrams", "warrantyMonths"],
+      "properties": {
+        "sku": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "gtin": { "type": "string", "pattern": "^[0-9]{8}$|^[0-9]{12,14}$" },
+        "modelName": { "type": "string", "maxLength": 200 },
+        "batchNumber": { "type": "string", "maxLength": 64 },
+        "serialNumber": { "type": "string", "maxLength": 64 },
+        "category": { "enum": ["furniture"] },
+        "name": { "$ref": "#/$defs/localizedText" },
+        "description": { "$ref": "#/$defs/localizedText" },
+        "originCountry": { "$ref": "#/$defs/countryCode" },
+        "manufacturedOn": { "$ref": "#/$defs/date" },
+        "weightGrams": { "type": "integer", "minimum": 1 },
+        "warrantyMonths": { "type": "integer", "minimum": 0, "maximum": 600 },
+        "categoryAttributes": { "type": "object", "description": "Validated by the category schema, e.g. furniture-v1" }
+      }
+    },
+    "manufacturer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identifier", "name", "countryCode", "facility"],
+      "properties": {
+        "identifier": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 200 },
+        "countryCode": { "$ref": "#/$defs/countryCode" },
+        "website": { "type": "string", "format": "uri" },
+        "facility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "city", "countryCode"],
+          "properties": {
+            "name": { "type": "string", "maxLength": 200 },
+            "city": { "type": "string", "maxLength": 100 },
+            "countryCode": { "$ref": "#/$defs/countryCode" }
+          }
+        }
+      }
+    },
+    "composition": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Order is significant (manufacturer order). percentageBasisPoints must sum to exactly 10000 (enforced in code).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["material", "percentageBasisPoints"],
+        "properties": {
+          "material": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "materialCode": { "type": "string", "maxLength": 64 },
+          "percentageBasisPoints": { "type": "integer", "minimum": 1, "maximum": 10000 },
+          "recycledContentBasisPoints": { "type": "integer", "minimum": 0, "maximum": 10000, "description": "Share of THIS material that is recycled; omit if unknown" },
+          "originCountry": { "$ref": "#/$defs/countryCode" }
+        }
+      }
+    },
+    "circularity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repairInstructions", "recyclingInstructions"],
+      "properties": {
+        "careInstructions": { "$ref": "#/$defs/localizedText" },
+        "repairInstructions": { "$ref": "#/$defs/localizedText" },
+        "recyclingInstructions": { "$ref": "#/$defs/localizedText" },
+        "sparePartsAvailableMonths": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "complianceEvidence": {
+      "type": "array",
+      "description": "Public evidence metadata only (P1). Files are not embedded; their SHA-256 is.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["documentType", "title", "issuer", "sha256", "reviewStatus"],
+        "properties": {
+          "documentType": { "enum": ["CERTIFICATE", "TEST_REPORT", "DECLARATION", "MANUAL", "OTHER"] },
+          "title": { "type": "string", "maxLength": 200 },
+          "issuer": { "type": "string", "maxLength": 200 },
+          "certificateNumber": { "type": "string", "maxLength": 100 },
+          "issueDate": { "$ref": "#/$defs/date" },
+          "expiryDate": { "$ref": "#/$defs/date" },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "reviewStatus": { "enum": ["SELF_DECLARED", "REVIEWED_BY_PLATFORM"], "description": "Never implies the certificate was authenticated with its issuer" }
+        }
+      }
+    },
+    "lifecycleEvents": {
+      "type": "array",
+      "description": "Chronological (occurredAt asc, then eventId). Published events are never rewritten.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["eventId", "type", "occurredAt", "actor"],
+        "properties": {
+          "eventId": { "type": "string", "format": "uuid" },
+          "type": { "enum": ["MANUFACTURED", "INSPECTED", "REPAIRED", "MAINTAINED", "RECYCLED"] },
+          "occurredAt": { "$ref": "#/$defs/utcDateTime" },
+          "actor": { "type": "string", "maxLength": 200, "description": "Organisation name, never a private person" },
+          "description": { "$ref": "#/$defs/localizedText" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "publicId": { "type": "string", "pattern": "^TP-[0-9A-HJKMNP-TV-Z]{10}$", "description": "TP- + 10 Crockford base32 chars" },
+    "countryCode": { "type": "string", "pattern": "^[A-Z]{2}$", "description": "ISO 3166-1 alpha-2, plus XK for Kosovo (user-assigned code, see IDENTIFIER_STRATEGY.md)" },
+    "localizedText": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": { "en": { "type": "string", "minLength": 1, "maxLength": 4000 }, "sq": { "type": "string", "minLength": 1, "maxLength": 4000 } }
+    },
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "utcDateTime": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", "description": "UTC, second precision, Z suffix" }
+  }
+}

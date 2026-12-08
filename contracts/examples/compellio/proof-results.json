@@ -1,0 +1,184 @@
+{
+  "tar_id": "urn:tar:eip155.31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+  "chain_id": 31337,
+  "registry": "http://localhost:6060",
+  "results": [
+    {
+      "test": "CP-02",
+      "name": "RPC chain id",
+      "expected": "31337",
+      "actual": "31337",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-03",
+      "name": "POST /TAR returns 201 + fields",
+      "expected": "201; keys id,receipt,data,checksum,version,_sdHashes",
+      "actual": "201; keys ['_sdHashes', 'checksum', 'data', 'id', 'receipt', 'version']; 4.53s",
+      "status": "PASS",
+      "seconds": 4.53
+    },
+    {
+      "test": "CP-P1-4",
+      "name": "TAR id format",
+      "expected": "urn:tar:eip155.31337:<address>",
+      "actual": "urn:tar:eip155.31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-09a",
+      "name": "Registry checksum == sha256(JCS(payload))",
+      "expected": "2dbc066e57a90b5df3053ccc64152a180b0e96595bb5314681c9e8c67e1bfad2",
+      "actual": "0x2DBC066E57A90B5DF3053CCC64152A180B0E96595BB5314681C9E8C67E1BFAD2",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-P1-8",
+      "name": "Response data escapes non-ASCII?",
+      "expected": "informational",
+      "actual": "raw UTF-8",
+      "status": "INFO"
+    },
+    {
+      "test": "CP-04",
+      "name": "GET /TAR/{id} (raw ':' and %3A)",
+      "expected": "200 both, version 1",
+      "actual": "raw 200 v1; encoded 200",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-08a",
+      "name": "totalVersions after create",
+      "expected": "1",
+      "actual": "1",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-09b",
+      "name": "getChecksum(0) == sha256(JCS(v1))",
+      "expected": "2dbc066e57a90b5df3053ccc64152a180b0e96595bb5314681c9e8c67e1bfad2",
+      "actual": "2dbc066e57a90b5df3053ccc64152a180b0e96595bb5314681c9e8c67e1bfad2",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-08b",
+      "name": "contract owner / dataUri",
+      "expected": "informational",
+      "actual": "owner=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266 dataUri=https://registry.example.com/0x5fbdb2315678afecb367f032d93f642f64180aa3 code_bytes=5727",
+      "status": "INFO"
+    },
+    {
+      "test": "CP-05",
+      "name": "PUT /TAR/{id} -> new version",
+      "expected": "201, version 2, same id",
+      "actual": "201, version 2, same id True; 0.11s",
+      "status": "PASS",
+      "seconds": 0.11
+    },
+    {
+      "test": "CP-06",
+      "name": "version 1 still readable; latest is v2",
+      "expected": "200/200, v1 data unchanged, latest v2",
+      "actual": "200/200, v1 data equal True, latest v2",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-06b",
+      "name": "/version/raw returns exact JCS bytes we sent",
+      "expected": "{\"circularity\":{\"repairInstructions\":{\"en\":\"Replace damaged …",
+      "actual": "{\"circularity\":{\"repairInstructions\":{\"en\":\"Replace damaged … equal=True",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-07",
+      "name": "error codes",
+      "expected": "missing version 404; bad version 400; missing TAR 404",
+      "actual": "404; 400 '\"VersionIsNotANumber\"'; 404",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-08c",
+      "name": "totalVersions after update",
+      "expected": "2",
+      "actual": "2",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-08d",
+      "name": "API version N <-> getChecksum(N-1)",
+      "expected": "idx0=2dbc066e57a9 idx1=650c42187845",
+      "actual": "idx0=2dbc066e57a9 idx1=650c42187845",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-08e",
+      "name": "getChecksum(2) reverts",
+      "expected": "revert 'TAR: version does not exist'",
+      "actual": "ContractLogicError: ('execution reverted: TAR: version does not exist', '0x08c379a0000000000000000000000000000",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-10",
+      "name": "Registry hash input for NON-canonical body",
+      "expected": "sha256(raw body) != sha256(JCS)",
+      "actual": "registry=b96353521c794dd4 raw=b96353521c794dd4 jcs=3c6c0b0c65a751af stripped=b96353521c794dd4",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-11a",
+      "name": "changed name -> mismatch",
+      "expected": "different",
+      "actual": "7252880d3e8f83bd vs 2dbc066e57a90b5d",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-11b",
+      "name": "changed composition -> mismatch",
+      "expected": "different",
+      "actual": "9caa6bcaf5814a89",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-11c",
+      "name": "changed lifecycle event -> mismatch vs v2",
+      "expected": "different",
+      "actual": "c838229bbae9ce3c",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-12",
+      "name": "reordered keys -> still verifies (JCS)",
+      "expected": "2dbc066e57a90b5d",
+      "actual": "2dbc066e57a90b5d",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-12b",
+      "name": "JCS(parse(GET data)) == on-chain (unicode safe)",
+      "expected": "2dbc066e57a90b5d",
+      "actual": "2dbc066e57a90b5d",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-14",
+      "name": "profile TAR + record referencing it via @context",
+      "expected": "201 / 201",
+      "actual": "1 / 201",
+      "status": "PASS"
+    },
+    {
+      "test": "CP-17",
+      "name": "2 parallel POSTs",
+      "expected": "informational (guide: unsupported)",
+      "actual": "statuses=[201, 201] distinct_ids=2 index_entries_found=1",
+      "status": "INFO"
+    },
+    {
+      "test": "CP-REC",
+      "name": "/find locates TAR by unique passportId (reconciliation)",
+      "expected": "200, contains our id",
+      "actual": "200, ids=['urn:tar:eip155.31337:0x5fbdb2315678afecb367f032d93f642f64180aa3', 'urn:tar:eip155.31337:0x5fbdb2315678afecb367f032d93f642f64180aa3']",
+      "status": "PASS"
+    }
+  ]
+}

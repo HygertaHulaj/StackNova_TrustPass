@@ -1,0 +1,14 @@
+{
+  "missing_version": [
+    404,
+    "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"00-f9087cb2d20a5fe99811371535ae168a-3ec38f4dd74dac02-00\"}"
+  ],
+  "non_numeric_version": [
+    400,
+    "\"VersionIsNotANumber\""
+  ],
+  "missing_tar": [
+    404,
+    "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"00-d1ab0871a8a5556f584d267e3196f55e-4f4be1769e62eb5c-00\"}"
+  ]
+}

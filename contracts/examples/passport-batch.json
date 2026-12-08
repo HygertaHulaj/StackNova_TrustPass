@@ -1,0 +1,94 @@
+{
+  "schemaVersion": "1.0.0",
+  "type": "DigitalProductPassport",
+  "passportId": "TP-3H8R0VZ6PT",
+  "passportVersion": 1,
+  "publicationId": "9c1f7d0a-3b2e-4c55-8a10-6e7f2b3c4d55",
+  "publishedAt": "2026-12-10T09:30:00Z",
+  "granularity": "BATCH",
+  "status": "ACTIVE",
+  "product": {
+    "sku": "DEMO-OAK-CHAIR",
+    "modelName": "Demo Oak Table 180",
+    "category": "furniture",
+    "name": {
+      "en": "Oak chair, batch 2026-47 (synthetic demo data)",
+      "sq": "Karrige lisi, partia 2026-47 (të dhëna demonstruese)"
+    },
+    "description": {
+      "en": "Six-seat dining table.",
+      "sq": "Tavolinë ngrënieje për gjashtë persona."
+    },
+    "originCountry": "XK",
+    "manufacturedOn": "2026-11-20",
+    "weightGrams": 6500,
+    "warrantyMonths": 60,
+    "categoryAttributes": {
+      "furnitureType": "CHAIR",
+      "dimensionsMm": {
+        "width": 450,
+        "depth": 520,
+        "height": 880
+      },
+      "woodSpecies": [
+        "Quercus robur"
+      ],
+      "assemblyRequired": false
+    },
+    "batchNumber": "DEMO-B-2026-47"
+  },
+  "manufacturer": {
+    "identifier": "ORG-DEMO-01",
+    "name": "Demo Furniture Workshop (synthetic)",
+    "countryCode": "XK",
+    "facility": {
+      "name": "Demo workshop",
+      "city": "Pejë",
+      "countryCode": "XK"
+    }
+  },
+  "composition": [
+    {
+      "material": "Oak wood (solid)",
+      "percentageBasisPoints": 8500,
+      "originCountry": "XK"
+    },
+    {
+      "material": "Steel (fasteners, brackets)",
+      "percentageBasisPoints": 1000,
+      "recycledContentBasisPoints": 3000
+    },
+    {
+      "material": "Natural oil finish",
+      "percentageBasisPoints": 500
+    }
+  ],
+  "circularity": {
+    "careInstructions": {
+      "en": "Wipe with a damp cloth; re-oil yearly.",
+      "sq": "Fshijeni me leckë të lagur; vajoseni çdo vit."
+    },
+    "repairInstructions": {
+      "en": "Fasteners and legs are replaceable with standard tools.",
+      "sq": "Lidhëset dhe këmbët zëvendësohen me vegla standarde."
+    },
+    "recyclingInstructions": {
+      "en": "Separate wood and metal parts; untreated oak can be reused or composted.",
+      "sq": "Ndani pjesët e drurit dhe metalit; lisi i patrajtuar mund të ripërdoret."
+    },
+    "sparePartsAvailableMonths": 120
+  },
+  "complianceEvidence": [],
+  "lifecycleEvents": [
+    {
+      "eventId": "5a0b8c43-7d1e-4b3a-9f61-2c4e8d9a1b77",
+      "type": "MANUFACTURED",
+      "occurredAt": "2026-11-20T14:00:00Z",
+      "actor": "Demo Furniture Workshop (synthetic)",
+      "description": {
+        "en": "Produced and inspected.",
+        "sq": "U prodhua dhe u inspektua."
+      }
+    }
+  ]
+}

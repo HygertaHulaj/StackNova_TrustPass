@@ -1,0 +1,15 @@
+{
+  "app": { "name": "TrustPass", "tagline": "Pasaporta dixhitale të produkteve që mund t'i verifikoni" },
+  "nav": { "dashboard": "Paneli", "products": "Produktet", "login": "Hyr", "logout": "Dil", "skipToContent": "Kalo te përmbajtja" },
+  "language": { "label": "Gjuha", "sq": "Shqip", "en": "English" },
+  "home": {
+    "title": "Informacion i besueshëm për produktin, nga punëtoria te riciklimi",
+    "body": "Prodhuesit publikojnë një pasaportë dixhitale për çdo produkt. Kushdo mund të skanojë kodin QR, të lexojë ku është prodhuar dhe nga çfarë përbëhet, dhe të kontrollojë që të dhënat përputhen me regjistrimin e ankoruar në blockchain.",
+    "status": "Gjendja e sistemit"
+  },
+  "status": { "checking": "Duke kontrolluar shërbimet…", "ready": "Të gjitha shërbimet janë në dispozicion", "degraded": "Disa shërbime nuk janë në dispozicion", "error": "API-ja e TrustPass nuk u arrit" },
+  "placeholder": { "notBuilt": "Ky ekran është i planifikuar dhe ende nuk është zbatuar ({task})." },
+  "passport": { "title": "Pasaporta e produktit", "id": "ID e pasaportës" },
+  "login": { "title": "Hyrja e prodhuesit" },
+  "notFound": { "title": "Faqja nuk u gjet", "back": "Kthehu në fillim" }
+}

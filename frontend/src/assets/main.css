@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/* Design tokens (docs/frontend/DESIGN_SYSTEM.md). Contrast ratios measured 2026-12-08 against WCAG 2.x. */
+@theme {
+  --color-brand: #145a49;        /* white text on brand: 8.11:1 */
+  --color-brand-ink: #162b3a;    /* on surface: 13.78:1 */
+  --color-accent: #24a878;       /* 3.02:1 on white: decorative / large graphics ONLY, never body text */
+  --color-accent-strong: #1b7f5b;/* 4.96:1 on white: text, links, buttons */
+  --color-surface: #f7f9f8;
+  --color-ink: #162b3a;
+  --color-muted: #4b5b66;        /* on surface: 6.65:1 */
+  --color-danger: #b42318;
+  --color-warning: #8a5a00;
+  --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent-strong);
+  outline-offset: 2px;
+}

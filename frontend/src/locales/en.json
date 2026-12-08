@@ -1,0 +1,15 @@
+{
+  "app": { "name": "TrustPass", "tagline": "Digital product passports you can verify" },
+  "nav": { "dashboard": "Dashboard", "products": "Products", "login": "Sign in", "logout": "Sign out", "skipToContent": "Skip to content" },
+  "language": { "label": "Language", "sq": "Shqip", "en": "English" },
+  "home": {
+    "title": "Trustworthy product information, from workshop to recycler",
+    "body": "Manufacturers publish a digital passport for each product. Anyone can scan its QR code, read where it was made and what it is made of, and check that the data matches the record anchored on a blockchain.",
+    "status": "System status"
+  },
+  "status": { "checking": "Checking services…", "ready": "All services available", "degraded": "Some services are unavailable", "error": "Could not reach the TrustPass API" },
+  "placeholder": { "notBuilt": "This screen is planned and not implemented yet ({task})." },
+  "passport": { "title": "Product passport", "id": "Passport ID" },
+  "login": { "title": "Manufacturer sign in" },
+  "notFound": { "title": "Page not found", "back": "Back to home" }
+}

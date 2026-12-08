@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trustpass.example/schemas/furniture-v1.schema.json",
+  "title": "TrustPass furniture category attributes v1 (product.categoryAttributes when category = furniture)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["furnitureType", "dimensionsMm"],
+  "properties": {
+    "furnitureType": { "enum": ["TABLE", "CHAIR", "BED", "CABINET", "SOFA", "SHELF", "DOOR", "OTHER"] },
+    "dimensionsMm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "depth", "height"],
+      "properties": { "width": { "type": "integer", "minimum": 1 }, "depth": { "type": "integer", "minimum": 1 }, "height": { "type": "integer", "minimum": 1 } }
+    },
+    "woodSpecies": { "type": "array", "items": { "type": "string", "maxLength": 80 }, "uniqueItems": true },
+    "surfaceFinish": { "type": "string", "maxLength": 120 },
+    "assemblyRequired": { "type": "boolean" },
+    "maxLoadKg": { "type": "integer", "minimum": 1 },
+    "disassemblable": { "type": "boolean", "description": "Can be taken apart without destroying components (repair/recycling relevance)" }
+  }
+}

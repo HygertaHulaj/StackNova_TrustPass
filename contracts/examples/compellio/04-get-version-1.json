@@ -1,0 +1,46 @@
+{
+  "id": "urn:tar:eip155.31337:0x5fbdb2315678afecb367f032d93f642f64180aa3",
+  "receipt": "26c91add-1a02-4b5f-a39f-aafc36a8add5",
+  "data": {
+    "circularity": {
+      "repairInstructions": {
+        "en": "Replace damaged fasteners.",
+        "sq": "Zëvendësoni lidhëset e dëmtuara; çdo pjesë."
+      }
+    },
+    "composition": [
+      {
+        "material": "Oak wood",
+        "percentageBasisPoints": 8500
+      },
+      {
+        "material": "Steel",
+        "percentageBasisPoints": 1000
+      },
+      {
+        "material": "Other",
+        "percentageBasisPoints": 500
+      }
+    ],
+    "granularity": "ITEM",
+    "lifecycleEvents": [],
+    "passportId": "TP-PROOF-a43eb238",
+    "product": {
+      "name": {
+        "en": "Oak Dining Table (synthetic test data)",
+        "sq": "Tavolinë ngrënieje nga lisi (të dhëna testuese)"
+      },
+      "originCountry": "XK",
+      "serialNumber": "PROOF-a43eb238",
+      "sku": "PROOF-OAK-01",
+      "warrantyMonths": 60,
+      "weightGrams": 42000
+    },
+    "schemaVersion": "0.1.0-proof",
+    "status": "ACTIVE",
+    "type": "DigitalProductPassport"
+  },
+  "checksum": "0x2DBC066E57A90B5DF3053CCC64152A180B0E96595BB5314681C9E8C67E1BFAD2",
+  "version": 1,
+  "_sdHashes": null
+}

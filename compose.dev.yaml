@@ -1,0 +1,53 @@
+# TrustPass DEVELOPMENT infrastructure. The API and Vite run on the host (see README).
+# All ports are bound to 127.0.0.1 only. The Registry has NO authentication (guide p.2): never expose it.
+# Stop gracefully (`docker compose -f compose.dev.yaml stop`); never `down -v` without approval: it deletes chain state.
+name: trustpass-dev
+
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-trustpass}
+      POSTGRES_USER: ${POSTGRES_USER:-trustpass}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-trustpass_dev_only}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  ethereum:
+    # Upstream DCAP.Web compose (341ddd7) uses foundry:stable + anvil with --state; pinned to the digest tested in Phase 1.
+    image: ghcr.io/foundry-rs/foundry:stable@sha256:043752653d5be351c71709091b3db97c4421c907eb40ea294195e7f532aadf46
+    entrypoint: ["anvil"]
+    command: ["--host", "0.0.0.0", "--chain-id", "31337", "--state", "/state/anvil.json", "--preserve-historical-states"]
+    stop_grace_period: 30s
+    user: root
+    ports: ["127.0.0.1:8545:8545"]
+    volumes: [anvil-state:/state]
+    healthcheck:
+      test: ["CMD", "cast", "chain-id", "--rpc-url", "http://localhost:8545"]
+      interval: 5s
+      retries: 10
+
+  registry-api:
+    # dcap-web v0.0.9 == :latest on 2026-12-08 (same digest), tested in Phase 1 (docs/testing/COMPELLIO_SMOKE_TEST.md)
+    image: ghcr.io/compellio/dcap-web:v0.0.9@sha256:669f9feea1c933cd965dba083539199bd2d40cd6667c8153e91dce1445d3b2fc
+    depends_on:
+      ethereum: {condition: service_healthy}
+    environment:
+      # Default = Anvil account #0, a PUBLICLY KNOWN development key (also in the upstream compose).
+      # LOCAL CHAIN ONLY. Never use it on a testnet/mainnet; never put a real key in this file (use .env).
+      DCAP__PrivateKey: ${DCAP_PRIVATE_KEY:-0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80}
+      DCAP__BlockchainUrl: http://ethereum:8545/
+      DCAP__BlockchainId: "31337"
+      DCAP__UriPrefix: ${DCAP_URI_PREFIX:-http://localhost:6060/api/v1/TAR/}
+      ASPNETCORE_ENVIRONMENT: Development   # required for /swagger
+    ports: ["127.0.0.1:6060:8080"]
+    volumes: [registry-data:/data]
+
+volumes:
+  postgres-data:
+  anvil-state:
+  registry-data:

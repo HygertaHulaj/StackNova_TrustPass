@@ -1,0 +1,43 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# node
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.local
+
+# runtime data (never commit volumes, uploads, chain state, db dumps)
+data/
+storage/
+uploads/
+*.dump
+*.sql.gz
+anvil*.json
+infrastructure/**/registry-data/
+
+# editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.egg-info/
+build/
