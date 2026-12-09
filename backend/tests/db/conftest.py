@@ -20,7 +20,10 @@ TEST_URL = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+psycopg://trustpass:trustpass_dev_only@127.0.0.1:5432/trustpass_test"
 )
 PASSWORD = "test-only-password-42"  # noqa: S105  # synthetic test value, test DB only
-TABLES = "audit_logs, product_translations, product_materials, products, memberships, users, organizations"
+TABLES = (
+    "passport_versions, publication_jobs, passports, lifecycle_events, audit_logs, product_translations, "
+    "product_materials, products, memberships, users, organizations"
+)
 
 
 @pytest.fixture(scope="session")

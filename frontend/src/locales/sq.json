@@ -33,7 +33,32 @@
   },
   "passport": {
     "title": "Pasaporta e produktit",
-    "id": "ID e pasaportës"
+    "id": "ID e pasaportës",
+    "notFound": "Pasaporta nuk u gjet",
+    "notFoundHelp": "Kontrolloni kodin. Mund të shihen vetëm pasaportat e publikuara.",
+    "versionLine": "Versioni {v} nga {total} · publikuar {date}",
+    "oldVersion": "Version i vjetër",
+    "revoked": "E revokuar",
+    "origin": "Origjina dhe prodhimi",
+    "manufacturer": "Prodhuesi",
+    "facility": "Objekti",
+    "materials": "Materialet",
+    "recycled": "{p} % e këtij materiali është i ricikluar",
+    "details": "Detajet e produktit",
+    "circularity": "Kujdesi, riparimi dhe riciklimi",
+    "warranty": "Garancia",
+    "spareParts": "Pjesë këmbimi në dispozicion",
+    "months": "{n} muaj",
+    "care": "Kujdesi",
+    "repair": "Riparimi",
+    "recycling": "Riciklimi",
+    "lifecycle": "Historia e produktit",
+    "history": "Historia e versioneve",
+    "current": "aktual",
+    "viewVersion": "Shiko",
+    "viewing": "i shfaqur",
+    "qr": "Kodi QR",
+    "qrHelp": "Kodi QR hap gjithmonë versionin më të fundit të kësaj pasaporte."
   },
   "login": {
     "title": "Hyrja e prodhuesit",
@@ -72,8 +97,7 @@
     "drafts": "Drafte",
     "ready": "Drafte gati për publikim",
     "archived": "Të arkivuara",
-    "empty": "Nuk keni ende produkte. Krijoni draftin e parë për të filluar.",
-    "publishLater": "Publikimi i pasaportave në regjistër vjen në fazën e ardhshme."
+    "empty": "Nuk keni ende produkte. Krijoni draftin e parë për të filluar."
   },
   "granularity": {
     "ITEM": "Artikull i vetëm",
@@ -94,7 +118,9 @@
     "noMatches": "Asnjë produkt nuk përputhet me kërkimin.",
     "caption": "Produktet ({total})",
     "pagination": "Faqet",
-    "page": "Faqja {page} nga {pages}"
+    "page": "Faqja {page} nga {pages}",
+    "passport": "Pasaporta",
+    "notPublished": "E papublikuar"
   },
   "composition": {
     "help": "Shënoni çdo material. Pjesët duhet të mblidhen saktësisht 100 %.",
@@ -220,7 +246,6 @@
     "reviewSaveFirst": "Ruajeni draftin fillimisht për të kontrolluar nëse është gati për publikim.",
     "reviewUnsaved": "Ky kontroll përdor versionin e fundit të ruajtur. Ruajeni për të përfshirë ndryshimet e fundit.",
     "ready": "Ky draft ka gjithçka që i nevojitet një pasaporte.",
-    "publishLater": "Publikimi vjen në fazën e ardhshme.",
     "notReady": "Mungojnë {n} gjëra para se të publikohet:",
     "errors": {
       "conflict": "Dikush tjetër e ndryshoi këtë produkt ndërsa po e redaktonit. Ndryshimet tuaja nuk u ruajtën.",
@@ -232,5 +257,136 @@
       "network": "Serveri nuk u arrit. Të dhënat tuaja ruhen në faqe; provoni përsëri.",
       "generic": "Diçka shkoi keq. Të dhënat tuaja ruhen në faqe; provoni përsëri."
     }
+  },
+  "publish": {
+    "title": "Publiko pasaportën",
+    "button": "Publiko pasaportën",
+    "updateButton": "Publiko versionin {n}",
+    "confirm": "Të publikohet versioni {n}? Ai regjistrohet në Regjistrin Compellio dhe ankorohet në blockchain. Versionet e publikuara nuk mund të ndryshohen ose fshihen.",
+    "explain": "Publikimi ngrin draftin e ruajtur, e regjistron në Regjistrin Compellio dhe pastaj e kontrollon blockchain-in në mënyrë të pavarur. Vetëm një version i konfirmuar bëhet publik.",
+    "blocked": {
+      "role": "Vetëm pronarët dhe publikuesit mund të publikojnë.",
+      "archived": "Produktet e arkivuara nuk mund të publikohen.",
+      "unsaved": "Ruani fillimisht ndryshimet.",
+      "notReady": "Plotësoni fillimisht elementet që mungojnë më lart.",
+      "active": "Një publikim është në proces.",
+      "noChanges": "Nuk ka ndryshime që nga versioni i fundit i publikuar."
+    },
+    "job": {
+      "QUEUED": "Versioni {n} është në radhë…",
+      "PROCESSING": "Duke publikuar versionin {n}: regjistrim në regjistër dhe kontroll në blockchain…"
+    },
+    "unknown": {
+      "title": "Nuk mundëm ta konfirmojmë rezultatin",
+      "body": "Regjistri mund ta ketë marrë ose jo këtë version. Për të shmangur dyfishimet, nuk provohet përsëri automatikisht. Versioni i mëparshëm mbetet publik.",
+      "check": "Kontrollo regjistrin"
+    },
+    "failed": "Versioni {n} nuk u publikua. Versioni i mëparshëm (nëse ka) mbetet publik. Mund të provoni përsëri.",
+    "succeeded": "Versioni {n} u publikua dhe u verifikua në blockchain.",
+    "codes": {
+      "CHAIN_UNAVAILABLE": "Blockchain-i nuk ishte i arritshëm. Asgjë nuk u dërgua.",
+      "REGISTRY_UNAVAILABLE": "Regjistri nuk ishte i arritshëm. Asgjë nuk u regjistrua.",
+      "REGISTRY_REJECTED": "Regjistri e refuzoi pasaportën.",
+      "REGISTRY_ONCHAIN_DIVERGENCE": "Regjistri u përgjigj, por blockchain-i nuk e mban këtë version, prandaj nuk u publikua.",
+      "NOT_IN_REGISTRY": "Regjistri nuk ka asnjë shënim për këtë version. Mund ta publikoni përsëri.",
+      "TAR_NOT_FOUND": "Shënimi i regjistrit për këtë pasaportë nuk u gjet.",
+      "WRONG_NETWORK": "Rrjeti i blockchain-it nuk është ai i pritur."
+    },
+    "errors": {
+      "publication_in_progress": "Një publikim është tashmë në proces.",
+      "no_changes": "Asgjë nuk ka ndryshuar që nga versioni i fundit.",
+      "not_ready": "Produkti nuk është gati për publikim.",
+      "revision_conflict": "Produkti ndryshoi ndërkohë. Ringarkoni dhe provoni përsëri.",
+      "reconcile_unavailable": "Regjistri ose blockchain-i nuk është i arritshëm tani. Provoni më vonë.",
+      "generic": "Diçka shkoi keq. Provoni përsëri."
+    },
+    "qrAlt": "Kodi QR për pasaportën {id}",
+    "openPublic": "Hap pasaportën publike",
+    "pendingChanges": "Drafti ka ndryshime që nuk janë publikuar ende.",
+    "history": "Versionet e publikuara",
+    "version": "Versioni",
+    "date": "Publikuar",
+    "checksum": "Shuma kontrolluese",
+    "onchainIndex": "Indeksi në blockchain"
+  },
+  "events": {
+    "title": "Ngjarjet e ciklit të jetës",
+    "help": "Riparime, inspektime dhe ngjarje të tjera. Bëhen publike me versionin e ardhshëm të publikuar.",
+    "none": "Ende nuk ka ngjarje.",
+    "type": "Ngjarja",
+    "when": "Data dhe ora",
+    "description": "Përshkrimi ({lang})",
+    "add": "Shto ngjarje",
+    "delete": "Hiq",
+    "confirmDelete": "Të hiqet kjo ngjarje e papublikuar?",
+    "publishedIn": "në versionin {n}",
+    "notPublished": "ende e papublikuar",
+    "invalid": "Kontrolloni datën (nuk mund të jetë në të ardhmen).",
+    "types": {
+      "MANUFACTURED": "Prodhuar",
+      "INSPECTED": "Inspektuar",
+      "REPAIRED": "Riparuar",
+      "MAINTAINED": "Mirëmbajtur",
+      "RECYCLED": "Ricikluar"
+    }
+  },
+  "verify": {
+    "title": "Verifikimi në blockchain",
+    "intro": "Rillogarisim gjurmën (SHA-256) të të dhënave që shihni këtu dhe e krahasojmë me gjurmën e ruajtur në blockchain në momentin e publikimit.",
+    "checking": "Duke kontrolluar blockchain-in…",
+    "failed": "Kontrolli nuk mund të kryhej.",
+    "again": "Kontrollo përsëri",
+    "limits": "Përputhja dëshmon se të dhënat e shfaqura janë saktësisht ato që publikoi prodhuesi dhe nuk janë ndryshuar që atëherë. Nuk dëshmon se deklaratat janë të vërteta, se sendi fizik është origjinal, apo se produkti plotëson ndonjë rregullore. Ky demonstrim përdor një blockchain lokal testimi.",
+    "status": {
+      "VERIFIED": "E verifikuar",
+      "MISMATCH": "Nuk përputhet",
+      "UNAVAILABLE": "Kontrolli nuk është i mundur tani",
+      "NOT_REGISTERED": "Nuk u gjet në blockchain",
+      "INVALID_PROOF": "Dëshmi e pavlefshme"
+    },
+    "explain": {
+      "VERIFIED": "Të dhënat e versionit {v} përputhen me gjurmën në blockchain.",
+      "MISMATCH": "Të dhënat e versionit {v} ndryshojnë nga ato të ankoruara në blockchain.",
+      "UNAVAILABLE": "Blockchain-i nuk u arrit. Ky nuk është kontroll i dështuar; provoni më vonë.",
+      "NOT_REGISTERED": "Nuk ekziston asnjë shënim përkatës në blockchain.",
+      "INVALID_PROOF": "Të dhënat e ruajtura të dëshmisë nuk janë të vlefshme.",
+      "VERIFIEDTamper": "Kopja juaj është identike me versionin {v} siç është ankoruar në blockchain.",
+      "MISMATCHTamper": "Kopja juaj ndryshon nga versioni {v}: çdo ndryshim, sado i vogël, e ndryshon gjurmën.",
+      "UNAVAILABLETamper": "Blockchain-i nuk u arrit; provoni përsëri.",
+      "NOT_REGISTEREDTamper": "Nuk ekziston asnjë shënim përkatës në blockchain.",
+      "INVALID_PROOFTamper": "Të dhënat e ruajtura të dëshmisë nuk janë të vlefshme."
+    },
+    "changed": "Ndryshuar:",
+    "details": "Detaje teknike",
+    "calculated": "Gjurma e llogaritur",
+    "onchain": "Gjurma në blockchain",
+    "method": "Metoda",
+    "chain": "ID e zinxhirit",
+    "localChain": "zinxhir lokal testimi",
+    "contract": "Kontrata",
+    "index": "Indeksi në blockchain",
+    "registryVersion": "versioni në regjistër",
+    "registryCopy": "Kopja në regjistër",
+    "copy": {
+      "MATCH": "identike me këto të dhëna",
+      "MISMATCH": "e ndryshme",
+      "UNAVAILABLE": "e paarritshme",
+      "NOT_CHECKED": "e pakontrolluar"
+    },
+    "checkedAt": "Kontrolluar më",
+    "errorCode": "Kodi i gabimit",
+    "document": "dokumenti"
+  },
+  "tamper": {
+    "title": "Provojeni: ndryshoni të dhënat",
+    "intro": "Ndryshoni një kopje të kësaj pasaporte dhe kontrollojeni. Gjurma ndryshon dhe kontrolli dështon. Kopja juaj nuk ruhet kurrë dhe shënimi i publikuar nuk mund të ndryshohet në këtë mënyrë.",
+    "show": "Hap testin",
+    "hide": "Mbyll testin",
+    "label": "Kopja e versionit {v} (JSON)",
+    "quickEdit": "Ndrysho pjesën e një materiali",
+    "check": "Kontrollo kopjen time",
+    "invalidJson": "Ky nuk është JSON i vlefshëm.",
+    "failed": "Kontrolli nuk mund të kryhej.",
+    "note": "Kontrolli kryhet në server: llogarit SHA-256 mbi formën kanonike RFC 8785 të kopjes suaj dhe lexon gjurmën e ankoruar nga blockchain-i."
   }
 }

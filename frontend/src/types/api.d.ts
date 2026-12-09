@@ -146,6 +146,47 @@ export interface paths {
         patch: operations["update_product_api_v1_products__product_id__patch"];
         trace?: never;
     };
+    "/api/v1/products/{product_id}/lifecycle-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Events */
+        get: operations["list_events_api_v1_products__product_id__lifecycle_events_get"];
+        put?: never;
+        /**
+         * Add Event
+         * @description Adds an event to the draft (bumps draftRevision). It appears publicly once the next version is published.
+         */
+        post: operations["add_event_api_v1_products__product_id__lifecycle_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{product_id}/lifecycle-events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Event
+         * @description Only events that were never published can be removed: published history is never rewritten.
+         */
+        delete: operations["delete_event_api_v1_products__product_id__lifecycle_events__event_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products/{product_id}/materials": {
         parameters: {
             query?: never;
@@ -157,6 +198,43 @@ export interface paths {
         /** Put Materials */
         put: operations["put_materials_api_v1_products__product_id__materials_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{product_id}/publication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Publication State */
+        get: operations["publication_state_api_v1_products__product_id__publication_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{product_id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish
+         * @description Validates, freezes the payload and queues it. The worker anchors it; poll the job for the outcome.
+         */
+        post: operations["publish_api_v1_products__product_id__publish_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -197,10 +275,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/passports/{public_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Passport */
+        get: operations["get_passport_api_v1_public_passports__public_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/passports/{public_id}/qr.png": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Qr Png */
+        get: operations["qr_png_api_v1_public_passports__public_id__qr_png_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/passports/{public_id}/qr.svg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Qr Svg */
+        get: operations["qr_svg_api_v1_public_passports__public_id__qr_svg_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/passports/{public_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Verify Version
+         * @description Recomputes SHA-256(JCS(stored document)) and compares it with getChecksum(onchainIndex) read over RPC.
+         */
+        get: operations["verify_version_api_v1_public_passports__public_id__verify_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/passports/{public_id}/verify-payload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify Payload
+         * @description Tamper demonstration: verify a document YOU supply against the anchored version. Stateless; stores nothing.
+         */
+        post: operations["verify_payload_api_v1_public_passports__public_id__verify_payload_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/publication-jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Job */
+        get: operations["get_job_api_v1_publication_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/publication-jobs/{job_id}/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reconcile Job
+         * @description Resolve an UNKNOWN job from Registry (/TAR/find by publicationId) and on-chain evidence. Never re-sends.
+         */
+        post: operations["reconcile_job_api_v1_publication_jobs__job_id__reconcile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnchorInfo */
+        AnchorInfo: {
+            /** Chainid */
+            chainId: number;
+            /** Checksum */
+            checksum: string;
+            /** Contractaddress */
+            contractAddress: string;
+            /**
+             * Onchainindex
+             * @description 0-based index in the TAR contract (can differ from registryVersion)
+             */
+            onchainIndex: number;
+            /**
+             * Registryversion
+             * @description Version number in the Compellio Registry API
+             */
+            registryVersion: number;
+            /** Tarid */
+            tarId: string;
+        };
         /** DashboardSummary */
         DashboardSummary: {
             /** Archivedproducts */
@@ -225,6 +452,51 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** LifecycleEventIn */
+        LifecycleEventIn: {
+            /** Descriptionen */
+            descriptionEn?: string | null;
+            /** Descriptionsq */
+            descriptionSq?: string | null;
+            /** Expectedrevision */
+            expectedRevision: number;
+            /**
+             * Occurredat
+             * Format: date-time
+             */
+            occurredAt: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "MANUFACTURED" | "INSPECTED" | "REPAIRED" | "MAINTAINED" | "RECYCLED";
+        };
+        /** LifecycleEventOut */
+        LifecycleEventOut: {
+            /** Actor */
+            actor: string;
+            /** Descriptionen */
+            descriptionEn: string | null;
+            /** Descriptionsq */
+            descriptionSq: string | null;
+            /** Firstpublishedversion */
+            firstPublishedVersion: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Occurredat
+             * Format: date-time
+             */
+            occurredAt: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "MANUFACTURED" | "INSPECTED" | "REPAIRED" | "MAINTAINED" | "RECYCLED";
         };
         /** Live */
         Live: {
@@ -319,6 +591,22 @@ export interface components {
             organizationName: string;
             /** Role */
             role: string;
+        };
+        /** PassportInfo */
+        PassportInfo: {
+            /** Currentversion */
+            currentVersion: number | null;
+            /** Publicid */
+            publicId: string;
+            /** Publicurl */
+            publicUrl: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ACTIVE" | "REVOKED";
+            /** Tarid */
+            tarId: string | null;
         };
         /** ProductCreate */
         ProductCreate: {
@@ -470,6 +758,10 @@ export interface components {
             name: {
                 [key: string]: string;
             };
+            /** Publicid */
+            publicId?: string | null;
+            /** Publishedversion */
+            publishedVersion?: number | null;
             /** Sku */
             sku: string;
             /**
@@ -528,6 +820,104 @@ export interface components {
             warrantyMonths?: number | null;
             /** Weightgrams */
             weightGrams?: number | null;
+        };
+        /** PublicPassport */
+        PublicPassport: {
+            anchor: components["schemas"]["AnchorInfo"];
+            /** Currentversion */
+            currentVersion: number;
+            /** Iscurrent */
+            isCurrent: boolean;
+            /**
+             * Passportversion
+             * @description The version returned in `payload`
+             */
+            passportVersion: number;
+            /**
+             * Payload
+             * @description Exactly the anchored passport document (schema v1)
+             */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Publicid */
+            publicId: string;
+            /**
+             * Publishedat
+             * Format: date-time
+             */
+            publishedAt: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ACTIVE" | "REVOKED";
+            /** Versions */
+            versions: components["schemas"]["PublicVersionSummary"][];
+        };
+        /** PublicVersionSummary */
+        PublicVersionSummary: {
+            /** Checksum */
+            checksum: string;
+            /** Passportversion */
+            passportVersion: number;
+            /**
+             * Publishedat
+             * Format: date-time
+             */
+            publishedAt: string;
+        };
+        /** PublicationJobOut */
+        PublicationJobOut: {
+            /** Checksum */
+            checksum: string;
+            /**
+             * Createdat
+             * Format: date-time
+             */
+            createdAt: string;
+            /** Errorcode */
+            errorCode: string | null;
+            /** Errordetail */
+            errorDetail: string | null;
+            /** Finishedat */
+            finishedAt: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "CREATE" | "UPDATE";
+            /** Passportversion */
+            passportVersion: number;
+            /** Startedat */
+            startedAt: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "QUEUED" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "UNKNOWN";
+        };
+        /** PublicationState */
+        PublicationState: {
+            activeJob: components["schemas"]["PublicationJobOut"] | null;
+            /** Draftrevision */
+            draftRevision: number;
+            /** Hasunpublishedchanges */
+            hasUnpublishedChanges: boolean;
+            lastJob: components["schemas"]["PublicationJobOut"] | null;
+            passport: components["schemas"]["PassportInfo"] | null;
+            /** Versions */
+            versions: components["schemas"]["VersionSummary"][];
+        };
+        /** PublishRequest */
+        PublishRequest: {
+            /** Expectedrevision */
+            expectedRevision: number;
         };
         /** Readiness */
         Readiness: {
@@ -613,6 +1003,77 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VerificationOut */
+        VerificationOut: {
+            /** Blockchainchecksum */
+            blockchainChecksum: string | null;
+            /** Calculatedchecksum */
+            calculatedChecksum: string;
+            /** Canonicalization */
+            canonicalization: string;
+            /** Chainid */
+            chainId: number | null;
+            /**
+             * Changedfields
+             * @description Tamper demo: paths that differ
+             */
+            changedFields?: string[];
+            /** Checkedat */
+            checkedAt: string;
+            /** Contractaddress */
+            contractAddress: string | null;
+            /** Errorcode */
+            errorCode: string | null;
+            /** Hashalgorithm */
+            hashAlgorithm: string;
+            /** Onchainindex */
+            onchainIndex: number;
+            /** Passportversion */
+            passportVersion: number;
+            /** Publicid */
+            publicId: string;
+            /**
+             * Registrycopy
+             * @enum {string}
+             */
+            registryCopy: "MATCH" | "MISMATCH" | "UNAVAILABLE" | "NOT_CHECKED";
+            /** Registryversion */
+            registryVersion: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "VERIFIED" | "MISMATCH" | "UNAVAILABLE" | "NOT_REGISTERED" | "INVALID_PROOF";
+            /** Tarid */
+            tarId: string;
+        };
+        /** VerifyPayloadIn */
+        VerifyPayloadIn: {
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Version */
+            version: number;
+        };
+        /** VersionSummary */
+        VersionSummary: {
+            /** Checksum */
+            checksum: string;
+            /** Draftrevision */
+            draftRevision: number;
+            /** Onchainindex */
+            onchainIndex: number;
+            /** Passportversion */
+            passportVersion: number;
+            /**
+             * Publishedat
+             * Format: date-time
+             */
+            publishedAt: string;
+            /** Registryversion */
+            registryVersion: number;
         };
     };
     responses: never;
@@ -1103,6 +1564,188 @@ export interface operations {
             };
         };
     };
+    list_events_api_v1_products__product_id__lifecycle_events_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LifecycleEventOut"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    add_event_api_v1_products__product_id__lifecycle_events_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LifecycleEventIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LifecycleEventOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_event_api_v1_products__product_id__lifecycle_events__event_id__delete: {
+        parameters: {
+            query: {
+                expectedRevision: number;
+            };
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path: {
+                product_id: string;
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     put_materials_api_v1_products__product_id__materials_put: {
         parameters: {
             query?: never;
@@ -1128,6 +1771,128 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProductOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publication_state_api_v1_products__product_id__publication_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationState"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    publish_api_v1_products__product_id__publish_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path: {
+                product_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationJobOut"];
                 };
             };
             /** @description Unauthorized */
@@ -1285,6 +2050,332 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_passport_api_v1_public_passports__public_id__get: {
+        parameters: {
+            query?: {
+                version?: number | null;
+            };
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPassport"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    qr_png_api_v1_public_passports__public_id__qr_png_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    qr_svg_api_v1_public_passports__public_id__qr_svg_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_version_api_v1_public_passports__public_id__verify_get: {
+        parameters: {
+            query?: {
+                version?: number | null;
+            };
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_payload_api_v1_public_passports__public_id__verify_payload_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyPayloadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_job_api_v1_publication_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationJobOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reconcile_job_api_v1_publication_jobs__job_id__reconcile_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-organization-id"?: string | null;
+            };
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicationJobOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

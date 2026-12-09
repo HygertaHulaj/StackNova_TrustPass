@@ -1,4 +1,7 @@
-"""Phase 2 relational model (docs/database/DATA_DICTIONARY.md). Passport/publication tables arrive in Phase 3."""
+"""Relational model (docs/database/DATABASE_DESIGN.md).
+
+Phase 2: tenants and drafts. Phase 3: passports and publication.
+"""
 
 import uuid
 from datetime import date, datetime
@@ -12,6 +15,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
@@ -27,6 +31,9 @@ ROLES = ("OWNER", "EDITOR", "PUBLISHER", "VIEWER")
 GRANULARITIES = ("MODEL", "BATCH", "ITEM")
 PRODUCT_STATUSES = ("DRAFT", "ARCHIVED")
 LANGUAGES = ("en", "sq")
+JOB_STATUSES = ("QUEUED", "PROCESSING", "SUCCEEDED", "FAILED", "UNKNOWN")
+ACTIVE_JOB_STATUSES = ("QUEUED", "PROCESSING", "UNKNOWN")
+EVENT_TYPES = ("MANUFACTURED", "INSPECTED", "REPAIRED", "MAINTAINED", "RECYCLED")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -132,6 +139,7 @@ class Product(UUIDPk, Timestamps, Base):
     translations: Mapped[list["ProductTranslation"]] = relationship(
         back_populates="product", cascade="all, delete-orphan"
     )
+    passport: Mapped["Passport | None"] = relationship(back_populates="product", uselist=False)
 
 
 class ProductMaterial(UUIDPk, Base):
@@ -188,3 +196,110 @@ class AuditLog(Base):
     )
     request_id: Mapped[str | None] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class LifecycleEvent(UUIDPk, Base):
+    """Draft-side event; copied into every later published version. Never edited once published."""
+
+    __tablename__ = "lifecycle_events"
+    __table_args__ = (
+        CheckConstraint(_in("event_type", EVENT_TYPES), name="event_type_valid"),
+        Index("ix_lifecycle_events_product_occurred", "product_id", "occurred_at"),
+    )
+
+    product_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"), nullable=False)
+    organization_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id"), nullable=False)
+    event_type: Mapped[str] = mapped_column(String(16), nullable=False)
+    occurred_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    actor: Mapped[str] = mapped_column(String(200), nullable=False)
+    description_en: Mapped[str | None] = mapped_column(Text)
+    description_sq: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    first_published_version: Mapped[int | None] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class Passport(UUIDPk, Timestamps, Base):
+    """One passport per product (ADR-004). Created by the first publish request; public once a version exists."""
+
+    __tablename__ = "passports"
+    __table_args__ = (
+        CheckConstraint("public_id ~ '^TP-[0-9A-HJKMNP-TV-Z]{10}$'", name="public_id_format"),
+        CheckConstraint(_in("status", ("ACTIVE", "REVOKED")), name="status_valid"),
+    )
+
+    organization_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id"), nullable=False)
+    product_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("products.id"), nullable=False, unique=True)
+    public_id: Mapped[str] = mapped_column(String(13), nullable=False, unique=True)
+    tar_id: Mapped[str | None] = mapped_column(String(100), unique=True)
+    current_version: Mapped[int | None] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="ACTIVE")
+
+    product: Mapped[Product] = relationship(back_populates="passport")
+    versions: Mapped[list["PassportVersion"]] = relationship(
+        back_populates="passport", order_by="PassportVersion.passport_version"
+    )
+
+
+class PassportVersion(UUIDPk, Base):
+    """Insert-only (ADR-005, enforced by trigger). Holds exactly the bytes that were anchored."""
+
+    __tablename__ = "passport_versions"
+    __table_args__ = (
+        UniqueConstraint("passport_id", "passport_version", name="uq_passport_versions_number"),
+        CheckConstraint("checksum ~ '^[0-9a-f]{64}$'", name="checksum_format"),
+        CheckConstraint("onchain_index >= 0", name="onchain_index_nonnegative"),
+    )
+
+    passport_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("passports.id"), nullable=False)
+    passport_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    canonical_payload: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    checksum: Mapped[str] = mapped_column(String(64), nullable=False)
+    tar_id: Mapped[str] = mapped_column(String(100), nullable=False)
+    chain_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    contract_address: Mapped[str] = mapped_column(String(42), nullable=False)
+    registry_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    onchain_index: Mapped[int] = mapped_column(Integer, nullable=False)
+    registry_receipt: Mapped[str | None] = mapped_column(Text)
+    publication_job_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("publication_jobs.id"), nullable=False, unique=True
+    )
+    draft_revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    passport: Mapped[Passport] = relationship(back_populates="versions")
+
+
+class PublicationJob(UUIDPk, Base):
+    """One publish attempt. Its id is the payload's publicationId (reconciliation nonce, ADR-006)."""
+
+    __tablename__ = "publication_jobs"
+    __table_args__ = (
+        CheckConstraint(_in("status", JOB_STATUSES), name="status_valid"),
+        CheckConstraint(_in("kind", ("CREATE", "UPDATE")), name="kind_valid"),
+        Index(
+            "uq_publication_jobs_one_active",
+            "passport_id",
+            unique=True,
+            postgresql_where=text(f"status IN ({', '.join(repr(v) for v in ACTIVE_JOB_STATUSES)})"),
+        ),
+        Index("ix_publication_jobs_status_created", "status", "created_at"),
+    )
+
+    passport_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("passports.id"), nullable=False)
+    organization_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id"), nullable=False)
+    requested_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    kind: Mapped[str] = mapped_column(String(8), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, server_default="QUEUED")
+    passport_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    draft_revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    canonical_payload: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    checksum: Mapped[str] = mapped_column(String(64), nullable=False)
+    error_code: Mapped[str | None] = mapped_column(String(64))
+    error_detail: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

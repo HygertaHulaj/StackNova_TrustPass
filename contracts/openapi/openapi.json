@@ -1,6 +1,46 @@
 {
   "components": {
     "schemas": {
+      "AnchorInfo": {
+        "properties": {
+          "chainId": {
+            "title": "Chainid",
+            "type": "integer"
+          },
+          "checksum": {
+            "title": "Checksum",
+            "type": "string"
+          },
+          "contractAddress": {
+            "title": "Contractaddress",
+            "type": "string"
+          },
+          "onchainIndex": {
+            "description": "0-based index in the TAR contract (can differ from registryVersion)",
+            "title": "Onchainindex",
+            "type": "integer"
+          },
+          "registryVersion": {
+            "description": "Version number in the Compellio Registry API",
+            "title": "Registryversion",
+            "type": "integer"
+          },
+          "tarId": {
+            "title": "Tarid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tarId",
+          "chainId",
+          "contractAddress",
+          "registryVersion",
+          "onchainIndex",
+          "checksum"
+        ],
+        "title": "AnchorInfo",
+        "type": "object"
+      },
       "DashboardSummary": {
         "properties": {
           "archivedProducts": {
@@ -63,6 +103,135 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "LifecycleEventIn": {
+        "properties": {
+          "descriptionEn": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descriptionen"
+          },
+          "descriptionSq": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descriptionsq"
+          },
+          "expectedRevision": {
+            "minimum": 1.0,
+            "title": "Expectedrevision",
+            "type": "integer"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "title": "Occurredat",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "MANUFACTURED",
+              "INSPECTED",
+              "REPAIRED",
+              "MAINTAINED",
+              "RECYCLED"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "type",
+          "occurredAt"
+        ],
+        "title": "LifecycleEventIn",
+        "type": "object"
+      },
+      "LifecycleEventOut": {
+        "properties": {
+          "actor": {
+            "title": "Actor",
+            "type": "string"
+          },
+          "descriptionEn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descriptionen"
+          },
+          "descriptionSq": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descriptionsq"
+          },
+          "firstPublishedVersion": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firstpublishedversion"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "occurredAt": {
+            "format": "date-time",
+            "title": "Occurredat",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "MANUFACTURED",
+              "INSPECTED",
+              "REPAIRED",
+              "MAINTAINED",
+              "RECYCLED"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "actor",
+          "descriptionEn",
+          "descriptionSq",
+          "firstPublishedVersion"
+        ],
+        "title": "LifecycleEventOut",
         "type": "object"
       },
       "Live": {
@@ -317,6 +486,57 @@
           "role"
         ],
         "title": "MembershipOut",
+        "type": "object"
+      },
+      "PassportInfo": {
+        "properties": {
+          "currentVersion": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currentversion"
+          },
+          "publicId": {
+            "title": "Publicid",
+            "type": "string"
+          },
+          "publicUrl": {
+            "title": "Publicurl",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "REVOKED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tarId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tarid"
+          }
+        },
+        "required": [
+          "publicId",
+          "status",
+          "currentVersion",
+          "tarId",
+          "publicUrl"
+        ],
+        "title": "PassportInfo",
         "type": "object"
       },
       "ProductCreate": {
@@ -839,6 +1059,28 @@
             "title": "Name",
             "type": "object"
           },
+          "publicId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publicid"
+          },
+          "publishedVersion": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Publishedversion"
+          },
           "sku": {
             "title": "Sku",
             "type": "string"
@@ -1080,6 +1322,267 @@
           "expectedRevision"
         ],
         "title": "ProductUpdate",
+        "type": "object"
+      },
+      "PublicPassport": {
+        "properties": {
+          "anchor": {
+            "$ref": "#/components/schemas/AnchorInfo"
+          },
+          "currentVersion": {
+            "title": "Currentversion",
+            "type": "integer"
+          },
+          "isCurrent": {
+            "title": "Iscurrent",
+            "type": "boolean"
+          },
+          "passportVersion": {
+            "description": "The version returned in `payload`",
+            "title": "Passportversion",
+            "type": "integer"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "description": "Exactly the anchored passport document (schema v1)",
+            "title": "Payload",
+            "type": "object"
+          },
+          "publicId": {
+            "title": "Publicid",
+            "type": "string"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "title": "Publishedat",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "REVOKED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/PublicVersionSummary"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "publicId",
+          "status",
+          "currentVersion",
+          "passportVersion",
+          "isCurrent",
+          "publishedAt",
+          "anchor",
+          "payload",
+          "versions"
+        ],
+        "title": "PublicPassport",
+        "type": "object"
+      },
+      "PublicVersionSummary": {
+        "properties": {
+          "checksum": {
+            "title": "Checksum",
+            "type": "string"
+          },
+          "passportVersion": {
+            "title": "Passportversion",
+            "type": "integer"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "title": "Publishedat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "passportVersion",
+          "publishedAt",
+          "checksum"
+        ],
+        "title": "PublicVersionSummary",
+        "type": "object"
+      },
+      "PublicationJobOut": {
+        "properties": {
+          "checksum": {
+            "title": "Checksum",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "errorCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errorcode"
+          },
+          "errorDetail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errordetail"
+          },
+          "finishedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finishedat"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "CREATE",
+              "UPDATE"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "passportVersion": {
+            "title": "Passportversion",
+            "type": "integer"
+          },
+          "startedAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startedat"
+          },
+          "status": {
+            "enum": [
+              "QUEUED",
+              "PROCESSING",
+              "SUCCEEDED",
+              "FAILED",
+              "UNKNOWN"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "kind",
+          "passportVersion",
+          "checksum",
+          "errorCode",
+          "errorDetail",
+          "createdAt",
+          "startedAt",
+          "finishedAt"
+        ],
+        "title": "PublicationJobOut",
+        "type": "object"
+      },
+      "PublicationState": {
+        "properties": {
+          "activeJob": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicationJobOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "draftRevision": {
+            "title": "Draftrevision",
+            "type": "integer"
+          },
+          "hasUnpublishedChanges": {
+            "title": "Hasunpublishedchanges",
+            "type": "boolean"
+          },
+          "lastJob": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicationJobOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "passport": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PassportInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/VersionSummary"
+            },
+            "title": "Versions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "draftRevision",
+          "hasUnpublishedChanges",
+          "passport",
+          "activeJob",
+          "lastJob",
+          "versions"
+        ],
+        "title": "PublicationState",
+        "type": "object"
+      },
+      "PublishRequest": {
+        "properties": {
+          "expectedRevision": {
+            "minimum": 1.0,
+            "title": "Expectedrevision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "expectedRevision"
+        ],
+        "title": "PublishRequest",
         "type": "object"
       },
       "Readiness": {
@@ -1406,6 +1909,197 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "VerificationOut": {
+        "properties": {
+          "blockchainChecksum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blockchainchecksum"
+          },
+          "calculatedChecksum": {
+            "title": "Calculatedchecksum",
+            "type": "string"
+          },
+          "canonicalization": {
+            "title": "Canonicalization",
+            "type": "string"
+          },
+          "chainId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chainid"
+          },
+          "changedFields": {
+            "description": "Tamper demo: paths that differ",
+            "items": {
+              "type": "string"
+            },
+            "title": "Changedfields",
+            "type": "array"
+          },
+          "checkedAt": {
+            "title": "Checkedat",
+            "type": "string"
+          },
+          "contractAddress": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contractaddress"
+          },
+          "errorCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errorcode"
+          },
+          "hashAlgorithm": {
+            "title": "Hashalgorithm",
+            "type": "string"
+          },
+          "onchainIndex": {
+            "title": "Onchainindex",
+            "type": "integer"
+          },
+          "passportVersion": {
+            "title": "Passportversion",
+            "type": "integer"
+          },
+          "publicId": {
+            "title": "Publicid",
+            "type": "string"
+          },
+          "registryCopy": {
+            "enum": [
+              "MATCH",
+              "MISMATCH",
+              "UNAVAILABLE",
+              "NOT_CHECKED"
+            ],
+            "title": "Registrycopy",
+            "type": "string"
+          },
+          "registryVersion": {
+            "title": "Registryversion",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "VERIFIED",
+              "MISMATCH",
+              "UNAVAILABLE",
+              "NOT_REGISTERED",
+              "INVALID_PROOF"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tarId": {
+            "title": "Tarid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "publicId",
+          "passportVersion",
+          "tarId",
+          "chainId",
+          "contractAddress",
+          "onchainIndex",
+          "registryVersion",
+          "calculatedChecksum",
+          "blockchainChecksum",
+          "registryCopy",
+          "hashAlgorithm",
+          "canonicalization",
+          "checkedAt",
+          "errorCode"
+        ],
+        "title": "VerificationOut",
+        "type": "object"
+      },
+      "VerifyPayloadIn": {
+        "properties": {
+          "payload": {
+            "additionalProperties": true,
+            "title": "Payload",
+            "type": "object"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "payload"
+        ],
+        "title": "VerifyPayloadIn",
+        "type": "object"
+      },
+      "VersionSummary": {
+        "properties": {
+          "checksum": {
+            "title": "Checksum",
+            "type": "string"
+          },
+          "draftRevision": {
+            "title": "Draftrevision",
+            "type": "integer"
+          },
+          "onchainIndex": {
+            "title": "Onchainindex",
+            "type": "integer"
+          },
+          "passportVersion": {
+            "title": "Passportversion",
+            "type": "integer"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "title": "Publishedat",
+            "type": "string"
+          },
+          "registryVersion": {
+            "title": "Registryversion",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "passportVersion",
+          "publishedAt",
+          "checksum",
+          "registryVersion",
+          "onchainIndex",
+          "draftRevision"
+        ],
+        "title": "VersionSummary",
         "type": "object"
       }
     }
@@ -1992,6 +2686,228 @@
         ]
       }
     },
+    "/api/v1/products/{product_id}/lifecycle-events": {
+      "get": {
+        "operationId": "list_events_api_v1_products__product_id__lifecycle_events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LifecycleEventOut"
+                  },
+                  "title": "Response List Events Api V1 Products  Product Id  Lifecycle Events Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "List Events",
+        "tags": [
+          "publication"
+        ]
+      },
+      "post": {
+        "description": "Adds an event to the draft (bumps draftRevision). It appears publicly once the next version is published.",
+        "operationId": "add_event_api_v1_products__product_id__lifecycle_events_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LifecycleEventIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LifecycleEventOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Add Event",
+        "tags": [
+          "publication"
+        ]
+      }
+    },
+    "/api/v1/products/{product_id}/lifecycle-events/{event_id}": {
+      "delete": {
+        "description": "Only events that were never published can be removed: published history is never rewritten.",
+        "operationId": "delete_event_api_v1_products__product_id__lifecycle_events__event_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expectedRevision",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Expectedrevision",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Delete Event",
+        "tags": [
+          "publication"
+        ]
+      }
+    },
     "/api/v1/products/{product_id}/materials": {
       "put": {
         "operationId": "put_materials_api_v1_products__product_id__materials_put",
@@ -2066,6 +2982,147 @@
         "summary": "Put Materials",
         "tags": [
           "products"
+        ]
+      }
+    },
+    "/api/v1/products/{product_id}/publication": {
+      "get": {
+        "operationId": "publication_state_api_v1_products__product_id__publication_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Publication State",
+        "tags": [
+          "publication"
+        ]
+      }
+    },
+    "/api/v1/products/{product_id}/publish": {
+      "post": {
+        "description": "Validates, freezes the payload and queues it. The worker anchors it; poll the job for the outcome.",
+        "operationId": "publish_api_v1_products__product_id__publish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Publish",
+        "tags": [
+          "publication"
         ]
       }
     },
@@ -2223,6 +3280,400 @@
         "summary": "Put Translation",
         "tags": [
           "products"
+        ]
+      }
+    },
+    "/api/v1/public/passports/{public_id}": {
+      "get": {
+        "operationId": "get_passport_api_v1_public_passports__public_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPassport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Passport",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/v1/public/passports/{public_id}/qr.png": {
+      "get": {
+        "operationId": "qr_png_api_v1_public_passports__public_id__qr_png_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Qr Png",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/v1/public/passports/{public_id}/qr.svg": {
+      "get": {
+        "operationId": "qr_svg_api_v1_public_passports__public_id__qr_svg_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Qr Svg",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/v1/public/passports/{public_id}/verify": {
+      "get": {
+        "description": "Recomputes SHA-256(JCS(stored document)) and compares it with getChecksum(onchainIndex) read over RPC.",
+        "operationId": "verify_version_api_v1_public_passports__public_id__verify_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Version",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/v1/public/passports/{public_id}/verify-payload": {
+      "post": {
+        "description": "Tamper demonstration: verify a document YOU supply against the anchored version. Stateless; stores nothing.",
+        "operationId": "verify_payload_api_v1_public_passports__public_id__verify_payload_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyPayloadIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerificationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "413": {
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Payload",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/v1/publication-jobs/{job_id}": {
+      "get": {
+        "operationId": "get_job_api_v1_publication_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Get Job",
+        "tags": [
+          "publication"
+        ]
+      }
+    },
+    "/api/v1/publication-jobs/{job_id}/reconcile": {
+      "post": {
+        "description": "Resolve an UNKNOWN job from Registry (/TAR/find by publicationId) and on-chain evidence. Never re-sends.",
+        "operationId": "reconcile_job_api_v1_publication_jobs__job_id__reconcile_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Reconcile Job",
+        "tags": [
+          "publication"
         ]
       }
     }

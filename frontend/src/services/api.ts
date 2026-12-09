@@ -14,6 +14,12 @@ export type TranslationIn = S['TranslationIn']
 export type Readiness = S['Readiness']
 export type DashboardSummary = S['DashboardSummary']
 export type Language = 'en' | 'sq'
+export type PublicationJob = S['PublicationJobOut']
+export type PublicationState = S['PublicationState']
+export type LifecycleEvent = S['LifecycleEventOut']
+export type LifecycleEventIn = S['LifecycleEventIn']
+export type PublicPassport = S['PublicPassport']
+export type Verification = S['VerificationOut']
 
 /** RFC 9457 problem details as produced by the backend (app/core/errors.py). */
 export interface Problem {
@@ -101,6 +107,30 @@ export const api = {
   putTranslation: (id: string, lang: Language, expectedRevision: number, t: TranslationIn) =>
     apiFetch<ProductOut>(`/products/${encodeURIComponent(id)}/translations/${lang}`, json('PUT', { ...t, expectedRevision })),
   archiveProduct: (id: string) => apiFetch<null>(`/products/${encodeURIComponent(id)}`, json('DELETE')),
+  // publication (Phase 3)
+  publication: (id: string) => apiFetch<PublicationState>(`/products/${encodeURIComponent(id)}/publication`),
+  publish: (id: string, expectedRevision: number) =>
+    apiFetch<PublicationJob>(`/products/${encodeURIComponent(id)}/publish`, json('POST', { expectedRevision })),
+  reconcile: (jobId: string) => apiFetch<PublicationJob>(`/publication-jobs/${encodeURIComponent(jobId)}/reconcile`, json('POST')),
+  events: (id: string) => apiFetch<LifecycleEvent[]>(`/products/${encodeURIComponent(id)}/lifecycle-events`),
+  addEvent: (id: string, body: LifecycleEventIn) =>
+    apiFetch<LifecycleEvent>(`/products/${encodeURIComponent(id)}/lifecycle-events`, json('POST', body)),
+  deleteEvent: (id: string, eventId: string, expectedRevision: number) =>
+    apiFetch<null>(
+      `/products/${encodeURIComponent(id)}/lifecycle-events/${encodeURIComponent(eventId)}?expectedRevision=${expectedRevision}`,
+      json('DELETE'),
+    ),
+}
+
+/** Public, unauthenticated endpoints (only published, anchored versions). */
+export const publicApi = {
+  passport: (publicId: string, version?: number) =>
+    apiFetch<PublicPassport>(`/public/passports/${encodeURIComponent(publicId)}${version ? `?version=${version}` : ''}`),
+  verify: (publicId: string, version: number) =>
+    apiFetch<Verification>(`/public/passports/${encodeURIComponent(publicId)}/verify?version=${version}`),
+  verifyPayload: (publicId: string, version: number, payload: unknown) =>
+    apiFetch<Verification>(`/public/passports/${encodeURIComponent(publicId)}/verify-payload`, json('POST', { version, payload })),
+  qrUrl: (publicId: string, kind: 'svg' | 'png') => `/api/v1/public/passports/${encodeURIComponent(publicId)}/qr.${kind}`,
 }
 
 export function toProblem(body: unknown, status: number): Problem {

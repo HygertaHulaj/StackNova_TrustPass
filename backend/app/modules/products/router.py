@@ -54,7 +54,9 @@ def list_products(
         stmt = stmt.where(or_(Product.sku.ilike(like), Product.model_name.ilike(like), Product.id.in_(names)))
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     rows = db.scalars(
-        stmt.options(selectinload(Product.materials), selectinload(Product.translations))
+        stmt.options(
+            selectinload(Product.materials), selectinload(Product.translations), selectinload(Product.passport)
+        )
         .order_by(Product.updated_at.desc(), Product.id)
         .offset((page - 1) * page_size)
         .limit(page_size)
@@ -70,6 +72,8 @@ def list_products(
                 "updated_at": p.updated_at,
                 "composition_total_basis_points": service.composition_total(p),
                 "name": {t.language: t.product_name for t in p.translations if t.product_name},
+                "published_version": p.passport.current_version if p.passport else None,
+                "public_id": p.passport.public_id if p.passport and p.passport.current_version else None,
             }
         )
         for p in rows

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { api, ApiError, setOrganization, type Me } from '@/services/api'
 
 const WRITE_ROLES = ['OWNER', 'EDITOR', 'PUBLISHER']
+const PUBLISH_ROLES = ['OWNER', 'PUBLISHER']
 
 /** UX state only: the backend re-checks the session and role on every request (ADR-007). */
 export const useAuthStore = defineStore('auth', () => {
@@ -14,6 +15,7 @@ export const useAuthStore = defineStore('auth', () => {
     () => me.value?.memberships.find((m) => m.organizationId === organizationId.value) ?? me.value?.memberships[0] ?? null,
   )
   const canWrite = computed(() => !!membership.value && WRITE_ROLES.includes(membership.value.role))
+  const canPublish = computed(() => !!membership.value && PUBLISH_ROLES.includes(membership.value.role))
 
   function apply(next: Me | null): void {
     me.value = next
@@ -50,5 +52,5 @@ export const useAuthStore = defineStore('auth', () => {
     apply(null)
   }
 
-  return { me, loaded, organizationId, membership, canWrite, fetchMe, login, logout, sessionExpired }
+  return { me, loaded, organizationId, membership, canWrite, canPublish, fetchMe, login, logout, sessionExpired }
 })

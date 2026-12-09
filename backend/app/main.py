@@ -5,6 +5,8 @@ from fastapi import FastAPI
 from app.core import errors, origin_guard, request_id
 from app.modules.auth.router import router as auth_router
 from app.modules.health.router import router as health_router
+from app.modules.passports.public_router import router as public_router
+from app.modules.passports.router import router as publication_router
 from app.modules.products.router import router as products_router
 
 API_PREFIX = "/api/v1"
@@ -25,6 +27,8 @@ def create_app() -> FastAPI:
     app.include_router(health_router, prefix=API_PREFIX)
     app.include_router(auth_router, prefix=API_PREFIX)
     app.include_router(products_router, prefix=API_PREFIX)
+    app.include_router(publication_router, prefix=API_PREFIX)
+    app.include_router(public_router, prefix=API_PREFIX)
     return app
 
 
