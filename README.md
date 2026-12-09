@@ -37,8 +37,11 @@ docker compose -f compose.dev.yaml up -d --wait        # Postgres, Anvil, Compel
 
 cd backend
 python -m venv .venv && .venv/Scripts/pip install -e ".[dev]"     # Linux/macOS: .venv/bin/...
+.venv/Scripts/python -m alembic upgrade head   # create/upgrade tables
+.venv/Scripts/python -m app.scripts.seed       # synthetic demo users + product (needs SEED_DEMO_PASSWORD in .env)
+docker compose -f ../compose.dev.yaml exec postgres createdb -U trustpass trustpass_test   # once, for DB tests
 .venv/Scripts/python -m uvicorn app.main:app --reload --port 8000
-.venv/Scripts/python -m pytest                 # unit tests (mocked Registry)
+.venv/Scripts/python -m pytest                 # unit tests (mocked Registry) + DB tests (trustpass_test)
 .venv/Scripts/python -m pytest -m compellio    # REAL Registry + chain integration tests
 .venv/Scripts/python -m app.scripts.export_openapi   # refresh contracts/openapi/openapi.json
 

@@ -9,7 +9,7 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   server: {
     host: true, // reachable from a phone on the LAN for QR tests
-    proxy: { '/api': 'http://localhost:8000' }, // FastAPI on the host (dev only)
+    proxy: { '/api': 'http://127.0.0.1:8000' }, // FastAPI on the host (dev only)
   },
   test: { environment: 'jsdom', include: ['tests/unit/**/*.spec.ts'] },
 })

@@ -18,3 +18,20 @@
   outline: 3px solid var(--color-accent-strong);
   outline-offset: 2px;
 }
+
+/* Shared form and button styles (DESIGN_SYSTEM.md). Touch targets ≥ 40 px. */
+@utility tp-label { @apply mb-1 block text-sm font-medium text-brand-ink; }
+@utility tp-hint { @apply mt-1 text-xs text-muted; }
+@utility tp-error { @apply mt-1 text-sm text-danger; }
+@utility tp-input {
+    @apply block min-h-10 w-full rounded-md border border-muted/40 bg-white px-3 py-2 text-ink;
+    @apply aria-invalid:border-danger disabled:bg-surface;
+  }
+@utility tp-btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 py-2 font-medium transition-colors;
+    @apply disabled:cursor-not-allowed disabled:opacity-60;
+  }
+@utility tp-btn-primary { @apply tp-btn bg-brand text-white hover:bg-brand-ink; }
+@utility tp-btn-secondary { @apply tp-btn border border-brand/30 bg-white text-brand-ink hover:bg-surface; }
+@utility tp-btn-danger { @apply tp-btn border border-danger/40 bg-white text-danger hover:bg-danger/5; }
+@utility tp-card { @apply rounded-lg border border-brand/10 bg-white p-4 shadow-sm md:p-6; }
