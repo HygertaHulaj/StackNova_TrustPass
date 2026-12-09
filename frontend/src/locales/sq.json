@@ -17,15 +17,21 @@
   },
   "home": {
     "title": "Informacion i besueshëm për produktin, nga punëtoria te riciklimi",
-    "body": "Prodhuesit publikojnë një pasaportë dixhitale për çdo produkt. Kushdo mund të skanojë kodin QR, të lexojë ku është prodhuar dhe nga çfarë përbëhet, dhe të kontrollojë që të dhënat përputhen me regjistrimin e ankoruar në blockchain.",
-    "status": "Gjendja e sistemit"
+    "body": "Prodhuesit publikojnë një pasaportë dixhitale për çdo produkt. Kushdo mund të skanojë kodin QR, të lexojë ku është prodhuar dhe nga çfarë përbëhet, dhe të kontrollojë që të dhënat përputhen me regjistrimin në blockchain.",
+    "status": "Gjendja e sistemit",
+    "deps": {
+      "blockchain": "Blockchain-i",
+      "registry": "Regjistri Compellio"
+    },
+    "depOk": "në dispozicion",
+    "depDown": "jo në dispozicion"
   },
   "status": {
     "checking": "Duke kontrolluar shërbimet…",
     "ready": "Të gjitha shërbimet janë në dispozicion",
     "degraded": "Disa shërbime nuk janë në dispozicion",
-    "error": "API-ja e TrustPass nuk u arrit",
-    "DRAFT": "Draft",
+    "error": "Shërbimi TrustPass nuk u arrit",
+    "DRAFT": "Skicë",
     "ARCHIVED": "I arkivuar"
   },
   "placeholder": {
@@ -41,7 +47,7 @@
     "revoked": "E revokuar",
     "origin": "Origjina dhe prodhimi",
     "manufacturer": "Prodhuesi",
-    "facility": "Objekti",
+    "facility": "Njësia e prodhimit",
     "materials": "Materialet",
     "recycled": "{p} % e këtij materiali është i ricikluar",
     "details": "Detajet e produktit",
@@ -55,10 +61,11 @@
     "lifecycle": "Historia e produktit",
     "history": "Historia e versioneve",
     "current": "aktual",
-    "viewVersion": "Shiko",
-    "viewing": "i shfaqur",
+    "viewVersion": "Shiko versionin {v}",
+    "viewing": "po shfaqet",
     "qr": "Kodi QR",
-    "qrHelp": "Kodi QR hap gjithmonë versionin më të fundit të kësaj pasaporte."
+    "qrHelp": "Kodi QR hap gjithmonë versionin më të fundit të kësaj pasaporte.",
+    "manufacturerDeclared": "Deklaruar nga prodhuesi. TrustPass nuk e verifikon në mënyrë të pavarur identitetin e prodhuesit."
   },
   "login": {
     "title": "Hyrja e prodhuesit",
@@ -86,22 +93,22 @@
     "loading": "Duke u ngarkuar…",
     "loadFailed": "Të dhënat nuk u ngarkuan.",
     "retry": "Provo përsëri",
-    "previous": "Prapa",
-    "next": "Para",
+    "previous": "E mëparshme",
+    "next": "Tjetër",
     "yes": "Po",
     "no": "Jo",
     "notSpecified": "E pacaktuar"
   },
   "dashboard": {
     "total": "Produkte",
-    "drafts": "Drafte",
-    "ready": "Drafte gati për publikim",
+    "drafts": "Skica",
+    "ready": "Skica gati për publikim",
     "archived": "Të arkivuara",
-    "empty": "Nuk keni ende produkte. Krijoni draftin e parë për të filluar."
+    "empty": "Nuk keni ende produkte. Krijoni skicën e parë për të filluar."
   },
   "granularity": {
     "ITEM": "Artikull i vetëm",
-    "BATCH": "Seri prodhimi",
+    "BATCH": "Parti prodhimi",
     "MODEL": "Model produkti"
   },
   "products": {
@@ -120,7 +127,9 @@
     "pagination": "Faqet",
     "page": "Faqja {page} nga {pages}",
     "passport": "Pasaporta",
-    "notPublished": "E papublikuar"
+    "notPublished": "E papublikuar",
+    "active": "Aktiv",
+    "publishedVersion": "Publikuar v{n}"
   },
   "composition": {
     "help": "Shënoni çdo material. Pjesët duhet të mblidhen saktësisht 100 %.",
@@ -155,7 +164,7 @@
     "modelName": "Emri i modelit",
     "granularity": "Niveli i pasaportës",
     "serialNumber": "Numri serik",
-    "batchNumber": "Numri i serisë",
+    "batchNumber": "Numri i partisë",
     "gtin": "GTIN / barkodi (opsional)",
     "furnitureType": "Lloji i mobiljes",
     "dimensions": "Dimensionet (mm)",
@@ -166,9 +175,9 @@
     "woodSpecies": "Llojet e drurit",
     "originCountry": "Vendi i origjinës",
     "manufacturedOn": "Data e prodhimit",
-    "facilityName": "Emri i objektit",
-    "facilityCity": "Qyteti i objektit",
-    "facilityCountry": "Shteti i objektit",
+    "facilityName": "Emri i njësisë së prodhimit",
+    "facilityCity": "Qyteti",
+    "facilityCountry": "Shteti",
     "warrantyMonths": "Garancia (muaj)",
     "sparePartsMonths": "Pjesë këmbimi në dispozicion (muaj)",
     "disassemblable": "Mund të çmontohet pa dëmtim",
@@ -184,8 +193,8 @@
     "country": "Kod me dy shkronja, p.sh. XK për Kosovën",
     "woodSpecies": "Ndajini me presje",
     "granularity": {
-      "ITEM": "Një pasaportë për një copë fizike (kërkon numër serik).",
-      "BATCH": "Një pasaportë për një seri prodhimi (kërkon numër serie).",
+      "ITEM": "Një pasaportë për një copë të vetme (kërkon numër serik).",
+      "BATCH": "Një pasaportë për një parti prodhimi (kërkon numrin e partisë).",
       "MODEL": "Një pasaportë për çdo copë të këtij modeli."
     }
   },
@@ -205,11 +214,11 @@
     "ARCHIVED": "Produktet e arkivuara nuk mund të publikohen",
     "NAME_MISSING": "Shtoni emrin e produktit në shqip ose anglisht",
     "ORIGIN_MISSING": "Shtoni vendin e origjinës",
-    "FACILITY_MISSING": "Shtoni emrin, qytetin dhe shtetin e objektit",
+    "FACILITY_MISSING": "Shtoni emrin, qytetin dhe shtetin e njësisë së prodhimit",
     "WEIGHT_MISSING": "Shtoni peshën",
     "WARRANTY_MISSING": "Shtoni periudhën e garancisë",
     "SERIAL_REQUIRED": "Pasaportat për artikull të vetëm kërkojnë numër serik",
-    "BATCH_REQUIRED": "Pasaportat për seri kërkojnë numër serie",
+    "BATCH_REQUIRED": "Pasaportat për parti kërkojnë numrin e partisë",
     "DATE_IN_FUTURE": "Data e prodhimit është në të ardhmen",
     "COMPOSITION_EMPTY": "Shtoni të paktën një material",
     "COMPOSITION_NOT_100": "Materialet duhet të mblidhen saktësisht 100 %",
@@ -219,13 +228,13 @@
   },
   "editor": {
     "untitled": "Produkt pa emër",
-    "revision": "versioni {rev}",
+    "revision": "redaktimi {rev}",
     "updated": "ndryshuar {when}",
     "saving": "Duke ruajtur…",
     "readOnly": "Vetëm për lexim",
     "unsaved": "Ndryshime të paruajtura",
     "saved": "Të gjitha ndryshimet u ruajtën",
-    "saveDraft": "Ruaj draftin",
+    "saveDraft": "Ruaj skicën",
     "loadFailed": "Ky produkt nuk u ngarkua.",
     "reload": "Ngarko versionin më të fundit",
     "confirmReload": "Të ngarkohet versioni më i fundit? Ndryshimet e paruajtura në këtë faqe do të humbasin.",
@@ -238,14 +247,14 @@
     "stepN": "Hapi {n}",
     "steps": {
       "identity": "Produkti",
-      "origin": "Origjina dhe objekti",
+      "origin": "Origjina dhe prodhimi",
       "composition": "Materialet",
-      "circularity": "Kujdesi dhe qarkullueshmëria",
+      "circularity": "Kujdesi, riparimi dhe riciklimi",
       "review": "Rishikimi"
     },
-    "reviewSaveFirst": "Ruajeni draftin fillimisht për të kontrolluar nëse është gati për publikim.",
+    "reviewSaveFirst": "Ruajeni skicën fillimisht për të kontrolluar nëse është gati për publikim.",
     "reviewUnsaved": "Ky kontroll përdor versionin e fundit të ruajtur. Ruajeni për të përfshirë ndryshimet e fundit.",
-    "ready": "Ky draft ka gjithçka që i nevojitet një pasaporte.",
+    "ready": "Kjo skicë ka gjithçka që i nevojitet një pasaporte.",
     "notReady": "Mungojnë {n} gjëra para se të publikohet:",
     "errors": {
       "conflict": "Dikush tjetër e ndryshoi këtë produkt ndërsa po e redaktonit. Ndryshimet tuaja nuk u ruajtën.",
@@ -256,14 +265,18 @@
       "validation": "Serveri refuzoi disa vlera:",
       "network": "Serveri nuk u arrit. Të dhënat tuaja ruhen në faqe; provoni përsëri.",
       "generic": "Diçka shkoi keq. Të dhënat tuaja ruhen në faqe; provoni përsëri."
-    }
+    },
+    "publishedBadge": "Publikuar: versioni {n}",
+    "unpublishedChanges": "ka ndryshime të papublikuara",
+    "neverPublished": "Ende e papublikuar",
+    "publishing": "Duke publikuar…"
   },
   "publish": {
     "title": "Publiko pasaportën",
     "button": "Publiko pasaportën",
     "updateButton": "Publiko versionin {n}",
-    "confirm": "Të publikohet versioni {n}? Ai regjistrohet në Regjistrin Compellio dhe ankorohet në blockchain. Versionet e publikuara nuk mund të ndryshohen ose fshihen.",
-    "explain": "Publikimi ngrin draftin e ruajtur, e regjistron në Regjistrin Compellio dhe pastaj e kontrollon blockchain-in në mënyrë të pavarur. Vetëm një version i konfirmuar bëhet publik.",
+    "confirm": "Të publikohet versioni {n}? Ai regjistrohet në Regjistrin Compellio dhe gjurma e tij ruhet në blockchain. Versionet e publikuara nuk mund të ndryshohen ose fshihen.",
+    "explain": "Publikimi fikson skicën e ruajtur, e regjistron në Regjistrin Compellio dhe pastaj e kontrollon në mënyrë të pavarur në blockchain. Vetëm një version i konfirmuar bëhet publik.",
     "blocked": {
       "role": "Vetëm pronarët dhe publikuesit mund të publikojnë.",
       "archived": "Produktet e arkivuara nuk mund të publikohen.",
@@ -302,11 +315,11 @@
     },
     "qrAlt": "Kodi QR për pasaportën {id}",
     "openPublic": "Hap pasaportën publike",
-    "pendingChanges": "Drafti ka ndryshime që nuk janë publikuar ende.",
+    "pendingChanges": "Skica ka ndryshime që nuk janë publikuar ende.",
     "history": "Versionet e publikuara",
     "version": "Versioni",
     "date": "Publikuar",
-    "checksum": "Shuma kontrolluese",
+    "checksum": "Gjurma (SHA-256)",
     "onchainIndex": "Indeksi në blockchain"
   },
   "events": {
@@ -319,7 +332,7 @@
     "add": "Shto ngjarje",
     "delete": "Hiq",
     "confirmDelete": "Të hiqet kjo ngjarje e papublikuar?",
-    "publishedIn": "në versionin {n}",
+    "publishedIn": "publikuar në versionin {n}",
     "notPublished": "ende e papublikuar",
     "invalid": "Kontrolloni datën (nuk mund të jetë në të ardhmen).",
     "types": {
@@ -346,11 +359,11 @@
     },
     "explain": {
       "VERIFIED": "Të dhënat e versionit {v} përputhen me gjurmën në blockchain.",
-      "MISMATCH": "Të dhënat e versionit {v} ndryshojnë nga ato të ankoruara në blockchain.",
+      "MISMATCH": "Të dhënat e versionit {v} ndryshojnë nga ato të regjistruara në blockchain.",
       "UNAVAILABLE": "Blockchain-i nuk u arrit. Ky nuk është kontroll i dështuar; provoni më vonë.",
       "NOT_REGISTERED": "Nuk ekziston asnjë shënim përkatës në blockchain.",
       "INVALID_PROOF": "Të dhënat e ruajtura të dëshmisë nuk janë të vlefshme.",
-      "VERIFIEDTamper": "Kopja juaj është identike me versionin {v} siç është ankoruar në blockchain.",
+      "VERIFIEDTamper": "Kopja juaj është identike me versionin {v} siç është regjistruar në blockchain.",
       "MISMATCHTamper": "Kopja juaj ndryshon nga versioni {v}: çdo ndryshim, sado i vogël, e ndryshon gjurmën.",
       "UNAVAILABLETamper": "Blockchain-i nuk u arrit; provoni përsëri.",
       "NOT_REGISTEREDTamper": "Nuk ekziston asnjë shënim përkatës në blockchain.",
@@ -361,9 +374,9 @@
     "calculated": "Gjurma e llogaritur",
     "onchain": "Gjurma në blockchain",
     "method": "Metoda",
-    "chain": "ID e zinxhirit",
+    "chain": "ID e rrjetit (chain ID)",
     "localChain": "zinxhir lokal testimi",
-    "contract": "Kontrata",
+    "contract": "Kontrata inteligjente",
     "index": "Indeksi në blockchain",
     "registryVersion": "versioni në regjistër",
     "registryCopy": "Kopja në regjistër",
@@ -387,6 +400,6 @@
     "check": "Kontrollo kopjen time",
     "invalidJson": "Ky nuk është JSON i vlefshëm.",
     "failed": "Kontrolli nuk mund të kryhej.",
-    "note": "Kontrolli kryhet në server: llogarit SHA-256 mbi formën kanonike RFC 8785 të kopjes suaj dhe lexon gjurmën e ankoruar nga blockchain-i."
+    "note": "Kontrolli kryhet në server: llogarit SHA-256 mbi formën kanonike RFC 8785 të kopjes suaj dhe lexon gjurmën e regjistruar në blockchain."
   }
 }

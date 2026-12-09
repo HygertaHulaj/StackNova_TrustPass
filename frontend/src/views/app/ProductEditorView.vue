@@ -2,6 +2,7 @@
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDates } from '@/features/dates'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import CompositionEditor from '@/components/CompositionEditor.vue'
 import FormField from '@/components/FormField.vue'
@@ -15,7 +16,8 @@ import { api, ApiError, type ProductOut } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 
 const props = defineProps<{ id?: string }>()
-const { t, d } = useI18n()
+const { t } = useI18n()
+const { fd } = useDates()
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
@@ -36,6 +38,20 @@ const showErrors = ref(false)
 const serverError = ref<{ key: string; details: string[] } | null>(null)
 
 const isNew = computed(() => !props.id)
+// Same query as PublishPanel (shared cache): lets the header say what is public and what is still draft
+const publication = useQuery({
+  queryKey: computed(() => ['publication', saved.value?.id ?? '']),
+  queryFn: () => api.publication(saved.value!.id),
+  enabled: computed(() => !!saved.value),
+})
+const pubBadge = computed(() => {
+  const s = publication.data.value
+  if (!s) return null
+  if (s.activeJob && ['QUEUED', 'PROCESSING'].includes(s.activeJob.status)) return { tone: 'info', text: t('editor.publishing') }
+  if (!s.passport?.currentVersion) return { tone: 'muted', text: t('editor.neverPublished') }
+  const base = t('editor.publishedBadge', { n: s.passport.currentVersion })
+  return s.hasUnpublishedChanges ? { tone: 'warn', text: `${base} · ${t('editor.unpublishedChanges')}` } : { tone: 'ok', text: base }
+})
 const readOnly = computed(() => !auth.canWrite || saved.value?.status === 'ARCHIVED')
 const clientErrors = computed(() => validate(form.value))
 const dirty = computed(() => dirtySections(form.value, savedForm.value))
@@ -179,7 +195,7 @@ const title = computed(() => {
 
 <template>
   <section class="mx-auto max-w-5xl">
-    <RouterLink :to="{ name: 'products' }" class="text-sm text-accent-strong underline-offset-2 hover:underline">
+    <RouterLink :to="{ name: 'products' }" class="inline-flex min-h-8 items-center text-sm text-accent-strong underline-offset-2 hover:underline">
       ← {{ t('nav.products') }}
     </RouterLink>
 
@@ -195,7 +211,11 @@ const title = computed(() => {
           <h1 class="text-2xl font-semibold text-brand-ink">{{ title }}</h1>
           <p v-if="saved" class="mt-1 text-sm text-muted">
             {{ t(`status.${saved.status}`) }} · {{ t('editor.revision', { rev: saved.draftRevision }) }} ·
-            {{ t('editor.updated', { when: d(new Date(saved.updatedAt), 'short') }) }}
+            {{ t('editor.updated', { when: fd(saved.updatedAt, 'short') }) }}
+          </p>
+          <p v-if="pubBadge" class="mt-2 inline-block rounded px-2 py-0.5 text-sm font-medium" data-testid="publication-badge"
+            :class="{ ok: 'bg-accent-strong/10 text-accent-strong', warn: 'bg-warning/10 text-warning', info: 'bg-brand/10 text-brand', muted: 'bg-surface text-muted' }[pubBadge.tone]">
+            {{ pubBadge.text }}
           </p>
         </div>
         <div class="flex items-center gap-3">

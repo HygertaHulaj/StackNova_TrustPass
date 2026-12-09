@@ -28,7 +28,9 @@ const tone = computed(() =>
         <span>{{ label }}</span>
       </p>
       <ul v-if="ready.data.value" class="mt-2 text-sm text-muted">
-        <li v-for="d in ready.data.value.dependencies" :key="d.name">{{ d.name }}: {{ d.ok ? 'OK' : '✕' }} ({{ d.detail }})</li>
+        <li v-for="d in ready.data.value.dependencies" :key="d.name" :title="d.detail">
+          {{ $te(`home.deps.${d.name}`) ? t(`home.deps.${d.name}`) : d.name }}: {{ d.ok ? t('home.depOk') : t('home.depDown') }}
+        </li>
       </ul>
     </div>
   </section>

@@ -2,11 +2,13 @@
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDates } from '@/features/dates'
 import { compositionState } from '@/features/products/composition'
 import { api, type ProductQuery } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 
-const { t, n, d, locale } = useI18n()
+const { t, n, locale } = useI18n()
+const { fd } = useDates()
 const auth = useAuthStore()
 const PAGE_SIZE = 20
 
@@ -49,7 +51,7 @@ const displayName = (name: Record<string, string>, sku: string) =>
       <div>
         <label for="status" class="tp-label">{{ t('products.status') }}</label>
         <select id="status" v-model="status" class="tp-input">
-          <option value="DRAFT">{{ t('status.DRAFT') }}</option>
+          <option value="DRAFT">{{ t('products.active') }}</option>
           <option value="ARCHIVED">{{ t('status.ARCHIVED') }}</option>
           <option value="">{{ t('products.allStatuses') }}</option>
         </select>
@@ -65,7 +67,8 @@ const displayName = (name: Record<string, string>, sku: string) =>
       <p class="text-muted">{{ debounced || status !== 'DRAFT' ? t('products.noMatches') : t('products.empty') }}</p>
       <RouterLink v-if="auth.canWrite && !debounced" :to="{ name: 'product-new' }" class="tp-btn-primary mt-4">{{ t('products.new') }}</RouterLink>
     </div>
-    <div v-else-if="list.data.value" class="tp-card mt-6 overflow-x-auto p-0 md:p-0">
+    <div v-else-if="list.data.value" class="tp-card mt-6 overflow-x-auto p-0 md:p-0" tabindex="0" role="region"
+      :aria-label="t('products.caption', { total: list.data.value.total })">
       <table class="w-full text-left text-sm">
         <caption class="sr-only">{{ t('products.caption', { total: list.data.value.total }) }}</caption>
         <thead class="border-b border-brand/10 text-muted">
@@ -82,7 +85,7 @@ const displayName = (name: Record<string, string>, sku: string) =>
         <tbody>
           <tr v-for="p in list.data.value.items" :key="p.id" class="border-b border-brand/5 last:border-0 hover:bg-surface">
             <td class="px-4 py-3">
-              <RouterLink :to="{ name: 'product-edit', params: { id: p.id } }" class="font-medium text-accent-strong underline-offset-2 hover:underline">
+              <RouterLink :to="{ name: 'product-edit', params: { id: p.id } }" class="inline-flex min-h-6 items-center font-medium text-accent-strong underline-offset-2 hover:underline">
                 {{ displayName(p.name, p.sku) }}
               </RouterLink>
             </td>
@@ -91,11 +94,11 @@ const displayName = (name: Record<string, string>, sku: string) =>
             <td class="px-4 py-3" :class="compositionState(p.compositionTotalBasisPoints, 1) === 'exact' ? 'text-accent-strong' : 'text-warning'">
               {{ n(p.compositionTotalBasisPoints / 100, { maximumFractionDigits: 2 }) }} %
             </td>
-            <td class="px-4 py-3">{{ d(new Date(p.updatedAt), 'short') }}</td>
-            <td class="px-4 py-3">{{ t(`status.${p.status}`) }}</td>
+            <td class="px-4 py-3">{{ fd(p.updatedAt, 'short') }}</td>
+            <td class="px-4 py-3">{{ p.status === 'DRAFT' ? t('products.active') : t(`status.${p.status}`) }}</td>
             <td class="px-4 py-3">
-              <a v-if="p.publicId" :href="`/p/${p.publicId}`" target="_blank" rel="noopener" class="text-accent-strong underline">
-                v{{ p.publishedVersion }} ↗
+              <a v-if="p.publicId" :href="`/p/${p.publicId}`" target="_blank" rel="noopener" class="tp-link">
+                {{ t('products.publishedVersion', { n: p.publishedVersion }) }} ↗
               </a>
               <span v-else class="text-muted">{{ t('products.notPublished') }}</span>
             </td>
