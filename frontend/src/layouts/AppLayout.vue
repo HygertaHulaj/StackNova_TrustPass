@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useQueryClient } from '@tanstack/vue-query'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import LanguageSwitcher from '@/components/LanguageSwitcher.vue'
@@ -9,6 +10,15 @@ const { t } = useI18n()
 const auth = useAuthStore()
 const router = useRouter()
 const queryClient = useQueryClient()
+const navItems = computed(() => [
+  { to: '/app/dashboard', label: 'nav.dashboard' },
+  { to: '/app/products', label: 'nav.products' },
+  { to: '/app/passports', label: 'nav.passports' },
+  { to: '/app/certificates', label: 'nav.certificates' },
+  { to: '/app/qr-codes', label: 'nav.qrCodes' },
+  ...(auth.membership?.role === 'OWNER' ? [{ to: '/app/activity', label: 'nav.activity' }] : []),
+  { to: '/app/organization', label: 'nav.organization' },
+])
 
 async function signOut(): Promise<void> {
   await queryClient.cancelQueries()
@@ -23,9 +33,10 @@ async function signOut(): Promise<void> {
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded focus:bg-white focus:p-2">{{ t('nav.skipToContent') }}</a>
     <nav class="bg-brand-ink text-white md:w-60" :aria-label="t('app.name')">
       <div class="px-4 py-4 text-lg font-semibold">{{ t('app.name') }}</div>
-      <ul class="flex gap-1 px-2 pb-3 md:flex-col">
-        <li><RouterLink to="/app/dashboard" class="block rounded px-3 py-2 hover:bg-white/10" active-class="bg-white/15">{{ t('nav.dashboard') }}</RouterLink></li>
-        <li><RouterLink to="/app/products" class="block rounded px-3 py-2 hover:bg-white/10" active-class="bg-white/15">{{ t('nav.products') }}</RouterLink></li>
+      <ul class="flex gap-1 overflow-x-auto px-2 pb-3 md:flex-col md:overflow-visible">
+        <li v-for="item in navItems" :key="item.to">
+          <RouterLink :to="item.to" class="block whitespace-nowrap rounded px-3 py-2 hover:bg-white/10" active-class="bg-white/15">{{ t(item.label) }}</RouterLink>
+        </li>
       </ul>
     </nav>
     <div class="min-w-0 flex-1">

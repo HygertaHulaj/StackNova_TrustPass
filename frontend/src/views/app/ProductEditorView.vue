@@ -6,6 +6,7 @@ import { useDates } from '@/features/dates'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import CompositionEditor from '@/components/CompositionEditor.vue'
 import FormField from '@/components/FormField.vue'
+import EvidenceDocuments from '@/components/EvidenceDocuments.vue'
 import LifecycleEvents from '@/components/LifecycleEvents.vue'
 import PublishPanel from '@/components/PublishPanel.vue'
 import {
@@ -49,6 +50,7 @@ const pubBadge = computed(() => {
   if (!s) return null
   if (s.activeJob && ['QUEUED', 'PROCESSING'].includes(s.activeJob.status)) return { tone: 'info', text: t('editor.publishing') }
   if (!s.passport?.currentVersion) return { tone: 'muted', text: t('editor.neverPublished') }
+  if (s.passport.status === 'REVOKED') return { tone: 'bad', text: t('editor.revokedBadge', { n: s.passport.currentVersion }) }
   const base = t('editor.publishedBadge', { n: s.passport.currentVersion })
   return s.hasUnpublishedChanges ? { tone: 'warn', text: `${base} · ${t('editor.unpublishedChanges')}` } : { tone: 'ok', text: base }
 })
@@ -214,7 +216,7 @@ const title = computed(() => {
             {{ t('editor.updated', { when: fd(saved.updatedAt, 'short') }) }}
           </p>
           <p v-if="pubBadge" class="mt-2 inline-block rounded px-2 py-0.5 text-sm font-medium" data-testid="publication-badge"
-            :class="{ ok: 'bg-accent-strong/10 text-accent-strong', warn: 'bg-warning/10 text-warning', info: 'bg-brand/10 text-brand', muted: 'bg-surface text-muted' }[pubBadge.tone]">
+            :class="{ ok: 'bg-accent-strong/10 text-accent-strong', warn: 'bg-warning/10 text-warning', info: 'bg-brand/10 text-brand', bad: 'bg-danger/10 text-danger', muted: 'bg-surface text-muted' }[pubBadge.tone]">
             {{ pubBadge.text }}
           </p>
         </div>
@@ -392,6 +394,8 @@ const title = computed(() => {
             </div>
             <template v-if="saved">
               <LifecycleEvents class="mt-6" :product-id="saved.id" :draft-revision="saved.draftRevision"
+                :can-write="auth.canWrite && saved.status === 'DRAFT'" @changed="refreshSaved" />
+              <EvidenceDocuments class="mt-6" :product-id="saved.id" :draft-revision="saved.draftRevision"
                 :can-write="auth.canWrite && saved.status === 'DRAFT'" @changed="refreshSaved" />
               <PublishPanel class="mt-6" :product-id="saved.id" :draft-revision="saved.draftRevision"
                 :ready="!!readiness.data.value?.ready" :has-unsaved-changes="hasChanges" :archived="saved.status === 'ARCHIVED'" />

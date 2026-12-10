@@ -8,7 +8,12 @@
     "products": "Produktet",
     "login": "Hyr",
     "logout": "Dil",
-    "skipToContent": "Kalo te përmbajtja"
+    "skipToContent": "Kalo te përmbajtja",
+    "passports": "Pasaportat",
+    "certificates": "Certifikatat",
+    "qrCodes": "Kodet QR",
+    "activity": "Aktiviteti",
+    "organization": "Organizata"
   },
   "language": {
     "label": "Gjuha",
@@ -24,7 +29,11 @@
       "registry": "Regjistri Compellio"
     },
     "depOk": "në dispozicion",
-    "depDown": "jo në dispozicion"
+    "depDown": "jo në dispozicion",
+    "lookup": "Hap një pasaportë me ID-në e saj",
+    "lookupButton": "Hap",
+    "lookupHelp": "ID-ja është e shtypur poshtë kodit QR, për shembull TP-7Q2M9X4K1D. Mund të ngjitni edhe linkun e pasaportës.",
+    "lookupInvalid": "Kjo nuk është ID e vlefshme pasaporte (TP- e ndjekur nga 10 karaktere)."
   },
   "status": {
     "checking": "Duke kontrolluar shërbimet…",
@@ -269,7 +278,8 @@
     "publishedBadge": "Publikuar: versioni {n}",
     "unpublishedChanges": "ka ndryshime të papublikuara",
     "neverPublished": "Ende e papublikuar",
-    "publishing": "Duke publikuar…"
+    "publishing": "Duke publikuar…",
+    "revokedBadge": "Revokuar në versionin {n}"
   },
   "publish": {
     "title": "Publiko pasaportën",
@@ -283,7 +293,8 @@
       "unsaved": "Ruani fillimisht ndryshimet.",
       "notReady": "Plotësoni fillimisht elementet që mungojnë më lart.",
       "active": "Një publikim është në proces.",
-      "noChanges": "Nuk ka ndryshime që nga versioni i fundit i publikuar."
+      "noChanges": "Nuk ka ndryshime që nga versioni i fundit i publikuar.",
+      "revoked": "Kjo pasaportë është revokuar dhe nuk mund të publikohet më."
     },
     "job": {
       "QUEUED": "Versioni {n} është në radhë…",
@@ -311,7 +322,9 @@
       "not_ready": "Produkti nuk është gati për publikim.",
       "revision_conflict": "Produkti ndryshoi ndërkohë. Ringarkoni dhe provoni përsëri.",
       "reconcile_unavailable": "Regjistri ose blockchain-i nuk është i arritshëm tani. Provoni më vonë.",
-      "generic": "Diçka shkoi keq. Provoni përsëri."
+      "generic": "Diçka shkoi keq. Provoni përsëri.",
+      "passport_revoked": "Kjo pasaportë është revokuar.",
+      "not_published": "Vetëm një pasaportë e publikuar mund të revokohet."
     },
     "qrAlt": "Kodi QR për pasaportën {id}",
     "openPublic": "Hap pasaportën publike",
@@ -401,5 +414,143 @@
     "invalidJson": "Ky nuk është JSON i vlefshëm.",
     "failed": "Kontrolli nuk mund të kryhej.",
     "note": "Kontrolli kryhet në server: llogarit SHA-256 mbi formën kanonike RFC 8785 të kopjes suaj dhe lexon gjurmën e regjistruar në blockchain."
+  },
+  "revoke": {
+    "button": "Revoko pasaportën",
+    "reason": "Arsyeja (ruhet në regjistrin e auditimit, nuk shfaqet publikisht)",
+    "explain": "Revokimi publikon një version të ri me statusin \"revokuar\" përmes Compellio Registry. Ndryshimet e papublikuara të draftit nuk përfshihen. Versionet e mëparshme mbeten të lexueshme dhe të verifikueshme. Ky veprim nuk kthehet mbrapsht.",
+    "submit": "Revoko (publiko versionin {n})",
+    "confirm": "Ta revokosh këtë pasaportë? Versioni {n} me statusin \"revokuar\" do të ankorohet në blockchain. Ky veprim nuk kthehet mbrapsht.",
+    "done": "Kjo pasaportë është revokuar (versioni {n}). Nuk mund të publikohet më.",
+    "publicTitle": "Kjo pasaportë është revokuar nga prodhuesi",
+    "publicBody": "Prodhuesi nuk qëndron më pas kësaj pasaporte. Historia e saj mbetet e dukshme dhe çdo version mund të verifikohet ende: revokimi ndryshon statusin, jo integritetin e regjistrimeve të mëparshme."
+  },
+  "evidence": {
+    "title": "Certifikatat dhe dëshmitë",
+    "help": "Bashkëngjitni certifikata, raporte testimi ose deklarata (PDF, PNG ose JPEG, maks. 4 MB). Dokumentet publike hyjnë në versionin e ardhshëm të publikuar si metadata dhe gjurmë SHA-256; vetë skedari nuk shkruhet në blockchain.",
+    "none": "Ende nuk ka dokumente.",
+    "type": "Lloji i dokumentit",
+    "docTitle": "Titulli",
+    "issuer": "Lëshuesi",
+    "number": "Numri i certifikatës",
+    "issueDate": "Data e lëshimit",
+    "expiryDate": "Data e skadimit",
+    "validity": "Vlefshmëria",
+    "visibilityLabel": "Dukshmëria",
+    "visibilityHelp": "Dokumentet private mbeten brenda organizatës suaj dhe nuk hyjnë kurrë në pasaportën publike.",
+    "visibility": {
+      "PUBLIC": "Publik",
+      "PRIVATE": "Privat"
+    },
+    "file": "Skedari",
+    "fileHelp": "PDF, PNG ose JPEG, deri në 4 MB.",
+    "add": "Bashkëngjit dokumentin",
+    "download": "Shkarko",
+    "confirmDelete": "Ta heqësh këtë dokument nga drafti?",
+    "neverPublic": "Privat",
+    "expired": "Ka skaduar",
+    "valid": "I vlefshëm",
+    "selfDeclared": "Dokumentet deklarohen nga prodhuesi. TrustPass nuk i kontrollon ato me lëshuesin.",
+    "types": {
+      "CERTIFICATE": "Certifikatë",
+      "TEST_REPORT": "Raport testimi",
+      "DECLARATION": "Deklaratë",
+      "MANUAL": "Manual",
+      "OTHER": "Tjetër"
+    },
+    "review": {
+      "SELF_DECLARED": "Deklaruar nga prodhuesi, i pakontrolluar me lëshuesin.",
+      "REVIEWED_BY_PLATFORM": "Shqyrtuar nga platforma (i pakonfirmuar me lëshuesin)."
+    },
+    "publicTitle": "Certifikatat dhe dëshmitë",
+    "publicIntro": "Gjurma SHA-256 e çdo dokumenti është pjesë e regjistrimit të ankoruar në blockchain. Shkarkoni një dokument ose kontrolloni një kopje që e keni: ajo llogaritet në shfletuesin tuaj dhe krahasohet me gjurmën e ankoruar.",
+    "checkFile": "Kontrollo një skedar",
+    "fileMatch": "Ky skedar është saktësisht dokumenti i ankoruar.",
+    "fileMismatch": "Ky skedar ndryshon nga dokumenti i ankoruar.",
+    "errors": {
+      "evidence_duplicate": "Ky skedar është bashkëngjitur tashmë.",
+      "evidence_too_large": "Skedari është më i madh se 4 MB.",
+      "evidence_unsupported_type": "Pranohen vetëm skedarë PDF, PNG dhe JPEG.",
+      "evidence_invalid_file": "Skedari nuk mund të lexohej.",
+      "evidence_published": "Dokumentet e publikuara nuk mund të hiqen.",
+      "invalid": "Kontrolloni fushat: titulli dhe lëshuesi janë të detyrueshëm, dhe data e skadimit nuk mund të jetë para datës së lëshimit."
+    }
+  },
+  "passports": {
+    "intro": "Të gjitha pasaportat që organizata juaj ka publikuar përmes Compellio Registry.",
+    "empty": "Ende nuk ka pasaporta të publikuara. Publikoni një nga produkti (Hapi 5).",
+    "id": "ID e pasaportës",
+    "ACTIVE": "Aktive",
+    "REVOKED": "Revokuar",
+    "lastPublished": "Publikuar së fundi",
+    "open": "Hap",
+    "links": "Linqet"
+  },
+  "certificates": {
+    "intro": "Të gjitha dokumentet mbështetëse të produkteve tuaja. Rinovoni certifikatat para se të skadojnë.",
+    "empty": "Ende nuk ka dokumente. Bashkëngjitini te produkti (Hapi 5).",
+    "state": {
+      "expired": "Ka skaduar",
+      "expiring": "Skadon brenda 60 ditëve",
+      "valid": "E vlefshme",
+      "none": "Pa datë skadimi"
+    }
+  },
+  "qr": {
+    "intro": "Etiketa gati për printim për çdo pasaportë aktive. Kodi QR hap gjithmonë versionin e fundit.",
+    "print": "Printo etiketat",
+    "scan": "Skanoni për të hapur pasaportën digjitale të produktit",
+    "empty": "Nuk ka pasaporta aktive. Pasaportat e revokuara e ruajnë kodin QR në faqen e pasaportës, por nuk marrin etiketa të reja."
+  },
+  "activity": {
+    "intro": "Kush bëri çfarë dhe kur. Regjistrimet nuk mund të ndryshohen ose fshihen.",
+    "empty": "Ende nuk ka aktivitet.",
+    "ownersOnly": "Vetëm pronarët mund ta shohin regjistrin e aktivitetit.",
+    "system": "Sistemi (worker-i i publikimit)",
+    "note": "Regjistri i aktivitetit ruhet nga TrustPass. Ai nuk ankorohet në blockchain; ankorohen vetëm versionet e publikuara të pasaportave.",
+    "actions": {
+      "product_create": "Produkti u krijua",
+      "product_update": "Produkti u përditësua",
+      "product_materials": "Materialet u përditësuan",
+      "product_translation": "Tekstet u përditësuan",
+      "product_archive": "Produkti u arkivua",
+      "lifecycle_create": "U shtua ngjarje e ciklit të jetës",
+      "lifecycle_delete": "U hoq ngjarje e ciklit të jetës",
+      "evidence_create": "U bashkëngjit dokument",
+      "evidence_delete": "U hoq dokument",
+      "passport_publish_requested": "U kërkua publikimi",
+      "passport_published": "Versioni u publikua dhe u verifikua",
+      "passport_publish_failed": "Publikimi dështoi",
+      "passport_publish_unknown": "Rezultati i publikimit i panjohur",
+      "passport_reconciled": "Publikimi u kontrollua",
+      "passport_revoke_requested": "U kërkua revokimi"
+    }
+  },
+  "organization": {
+    "identifier": "Identifikuesi",
+    "type": "Lloji",
+    "types": {
+      "MANUFACTURER": "Prodhues"
+    },
+    "country": "Shteti",
+    "registration": "Numri i regjistrimit",
+    "website": "Uebfaqja",
+    "contact": "Kontakti publik",
+    "since": "Në TrustPass që nga",
+    "members": "Anëtarët",
+    "name": "Emri",
+    "role": "Roli",
+    "joined": "Iu bashkua",
+    "verification": {
+      "UNVERIFIED": "E vetëdeklaruar",
+      "VERIFIED": "E verifikuar"
+    },
+    "verificationNote": "Të dhënat e organizatës deklarohen nga vetë organizata. \"E verifikuar\" do të thoshte që TrustPass i ka kontrolluar; në këtë provë koncepti asnjë organizatë nuk është e verifikuar.",
+    "roleHelp": {
+      "OWNER": "Gjithçka, përfshirë publikimin dhe regjistrin e aktivitetit",
+      "EDITOR": "Ndryshon draftet, nuk publikon",
+      "PUBLISHER": "Ndryshon dhe publikon",
+      "VIEWER": "Vetëm lexim"
+    }
   }
 }
