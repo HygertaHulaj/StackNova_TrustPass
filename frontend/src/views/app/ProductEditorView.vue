@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { AlertTriangle, ArrowLeft, ArrowRight, Check } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDates } from '@/features/dates'
@@ -112,6 +113,25 @@ const readiness = useQuery({
   queryFn: () => api.readiness(props.id as string),
   enabled: computed(() => !!props.id && !!saved.value),
 })
+// Step state for the stepper: a step with a readiness issue gets a warning mark, the others a check
+const stepIssues = computed(() => {
+  const set = new Set<number>()
+  for (const i of readiness.data.value?.issues ?? []) set.add(stepOf(i.field))
+  return set
+})
+function stepState(i: number): 'current' | 'issue' | 'done' | 'todo' {
+  if (step.value === i) return 'current'
+  if (isNew.value || !readiness.data.value || i === STEPS.length - 1) return 'todo'
+  return stepIssues.value.has(i) ? 'issue' : 'done'
+}
+// Full class strings (not built at runtime) so Tailwind generates them
+const DOT: Record<ReturnType<typeof stepState>, string> = {
+  current: 'bg-brand text-white',
+  done: 'bg-accent-strong text-white',
+  issue: 'bg-warning text-white',
+  todo: 'bg-surface text-muted ring-1 ring-brand/15',
+}
+const isRevoked = computed(() => publication.data.value?.passport?.status === 'REVOKED')
 
 function mapError(e: unknown): { key: string; details: string[] } {
   if (!(e instanceof ApiError)) return { key: 'editor.errors.network', details: [] }
@@ -253,16 +273,46 @@ const title = computed(() => {
         </ul>
       </div>
 
-      <ol class="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5" :aria-label="t('editor.stepsLabel')">
-        <li v-for="(s, i) in STEPS" :key="s">
-          <button type="button" class="w-full rounded-md border px-3 py-2 text-left text-sm"
-            :class="step === i ? 'border-brand bg-brand text-white' : 'border-brand/20 bg-white text-brand-ink hover:bg-surface'"
-            :aria-current="step === i ? 'step' : undefined" @click="step = i">
-            <span class="block text-xs opacity-80">{{ t('editor.stepN', { n: i + 1 }) }}</span>
-            {{ t(`editor.steps.${s}`) }}
-          </button>
-        </li>
-      </ol>
+      <div v-if="isRevoked" class="mt-4 flex gap-3 rounded-md border border-danger/30 bg-danger/5 p-4 text-sm text-danger" role="note">
+        <AlertTriangle class="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+        <p>{{ t('editor.revokedNote') }}</p>
+      </div>
+
+      <nav class="mt-6" :aria-label="t('editor.stepsLabel')">
+        <!-- Phones: numbered dots + the current step's name -->
+        <div class="sm:hidden">
+          <ol class="flex items-center gap-2">
+            <li v-for="(s, i) in STEPS" :key="s" class="flex flex-1 items-center gap-2 last:flex-none">
+              <button type="button" class="tp-step-dot" :class="DOT[stepState(i)]" :aria-current="step === i ? 'step' : undefined"
+                :aria-label="`${t('editor.stepN', { n: i + 1 })}: ${t(`editor.steps.${s}`)}`" @click="step = i">
+                <Check v-if="stepState(i) === 'done'" class="h-4 w-4" aria-hidden="true" />
+                <span v-else-if="stepState(i) === 'issue'" aria-hidden="true">!</span>
+                <span v-else aria-hidden="true">{{ i + 1 }}</span>
+              </button>
+              <span v-if="i < STEPS.length - 1" class="h-0.5 flex-1 rounded bg-brand/15" aria-hidden="true" />
+            </li>
+          </ol>
+          <p class="mt-3 text-sm text-muted">{{ t('editor.stepOf', { n: step + 1, total: STEPS.length }) }} · <span class="font-medium text-brand-ink">{{ t(`editor.steps.${STEPS[step]}`) }}</span></p>
+        </div>
+        <!-- Larger screens: equal-height tabs -->
+        <ol class="hidden grid-cols-5 gap-2 sm:grid">
+          <li v-for="(s, i) in STEPS" :key="s" class="flex">
+            <button type="button" class="flex min-h-16 w-full items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors"
+              :class="step === i ? 'border-brand bg-brand text-white shadow-sm' : 'border-brand/15 bg-white text-brand-ink hover:border-brand/40 hover:bg-surface'"
+              :aria-current="step === i ? 'step' : undefined" @click="step = i">
+              <span class="tp-step-dot shrink-0" :class="step === i ? 'bg-white text-brand' : DOT[stepState(i)]" aria-hidden="true">
+                <Check v-if="stepState(i) === 'done'" class="h-4 w-4" />
+                <template v-else-if="stepState(i) === 'issue'">!</template>
+                <template v-else>{{ i + 1 }}</template>
+              </span>
+              <span class="min-w-0">
+                <span class="block text-xs" :class="step === i ? 'text-white/80' : 'text-muted'">{{ t('editor.stepN', { n: i + 1 }) }}</span>
+                <span class="line-clamp-2 font-medium leading-snug">{{ t(`editor.steps.${s}`) }}</span>
+              </span>
+            </button>
+          </li>
+        </ol>
+      </nav>
 
       <form class="tp-card mt-4" novalidate @submit.prevent="save">
         <fieldset :disabled="readOnly" class="space-y-6">
@@ -407,9 +457,14 @@ const title = computed(() => {
           </template>
         </div>
 
-        <div class="mt-8 flex justify-between gap-3 border-t border-brand/10 pt-4">
-          <button type="button" class="tp-btn-secondary" :disabled="step === 0" @click="step--">{{ t('common.previous') }}</button>
-          <button type="button" class="tp-btn-secondary" :disabled="step === STEPS.length - 1" @click="step++">{{ t('common.next') }}</button>
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-brand/10 pt-4">
+          <button v-if="step > 0" type="button" class="tp-btn-secondary" @click="step--">
+            <ArrowLeft class="h-4 w-4" aria-hidden="true" />{{ t(`editor.steps.${STEPS[step - 1]}`) }}
+          </button>
+          <span v-else />
+          <button v-if="step < STEPS.length - 1" type="button" class="tp-btn-primary" @click="step++">
+            {{ t('editor.nextStep', { step: t(`editor.steps.${STEPS[step + 1]}`) }) }}<ArrowRight class="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
       </form>
     </template>

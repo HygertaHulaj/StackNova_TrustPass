@@ -13,7 +13,9 @@
     "certificates": "Certifikatat",
     "qrCodes": "Kodet QR",
     "activity": "Aktiviteti",
-    "organization": "Organizata"
+    "organization": "Organizata",
+    "openMenu": "Hap menynë",
+    "closeMenu": "Mbyll menynë"
   },
   "language": {
     "label": "Gjuha",
@@ -74,7 +76,26 @@
     "viewing": "po shfaqet",
     "qr": "Kodi QR",
     "qrHelp": "Kodi QR hap gjithmonë versionin më të fundit të kësaj pasaporte.",
-    "manufacturerDeclared": "Deklaruar nga prodhuesi. TrustPass nuk e verifikon në mënyrë të pavarur identitetin e prodhuesit."
+    "manufacturerDeclared": "Deklaruar nga prodhuesi. TrustPass nuk e verifikon në mënyrë të pavarur identitetin e prodhuesit.",
+    "madeIn": "Prodhuar në {country}",
+    "journey": "Rrugëtimi i produktit",
+    "journeyIntro": "Gjithçka që është regjistruar për këtë produkt, nga më e vjetra. Çdo version i publikuar është i ankoruar në blockchain.",
+    "journeyMade": "Prodhuar",
+    "journeyPublished": "U publikua versioni {v} i pasaportës",
+    "journeyRevoked": "Pasaporta u revokua (versioni {v})",
+    "facts": {
+      "origin": "Origjina",
+      "mainMaterial": "Materiali kryesor",
+      "versions": "Versione të publikuara"
+    },
+    "badge": {
+      "checking": "Duke kontrolluar blockchain-in…",
+      "verified": "E verifikuar në blockchain",
+      "failed": "Nuk përputhet me blockchain-in",
+      "unavailable": "Kontrolli nuk është i mundur tani",
+      "how": "shiko si",
+      "revokedVerified": "E revokuar · regjistrimi i verifikuar në blockchain"
+    }
   },
   "login": {
     "title": "Hyrja e prodhuesit",
@@ -113,7 +134,19 @@
     "drafts": "Skica",
     "ready": "Skica gati për publikim",
     "archived": "Të arkivuara",
-    "empty": "Nuk keni ende produkte. Krijoni skicën e parë për të filluar."
+    "empty": "Nuk keni ende produkte. Krijoni skicën e parë për të filluar.",
+    "welcome": "Mirë se u kthyet, {name}. Ja gjendja e pasaportave tuaja.",
+    "viewPassports": "Shiko pasaportat",
+    "recentPassports": "Pasaportat e fundit",
+    "recentActivity": "Aktiviteti i fundit",
+    "all": "Shiko të gjitha",
+    "stats": {
+      "products": "Produkte aktive",
+      "active": "Pasaporta të publikuara",
+      "unpublished": "Ende të papublikuara",
+      "revoked": "Pasaporta të revokuara",
+      "expiring": "Certifikata që skadojnë brenda 60 ditëve"
+    }
   },
   "granularity": {
     "ITEM": "Artikull i vetëm",
@@ -138,7 +171,9 @@
     "passport": "Pasaporta",
     "notPublished": "E papublikuar",
     "active": "Aktiv",
-    "publishedVersion": "Publikuar v{n}"
+    "publishedVersion": "Publikuar v{n}",
+    "revokedVersion": "Revokuar v{n}",
+    "intro": "Regjistrat e produkteve tuaja. Secili mund të publikohet si pasaportë digjitale."
   },
   "composition": {
     "help": "Shënoni çdo material. Pjesët duhet të mblidhen saktësisht 100 %.",
@@ -279,7 +314,10 @@
     "unpublishedChanges": "ka ndryshime të papublikuara",
     "neverPublished": "Ende e papublikuar",
     "publishing": "Duke publikuar…",
-    "revokedBadge": "Revokuar në versionin {n}"
+    "revokedBadge": "Revokuar në versionin {n}",
+    "stepOf": "Hapi {n} nga {total}",
+    "nextStep": "Tjetër: {step}",
+    "revokedNote": "Kjo pasaportë është revokuar. Historia e saj mbetet publike dhe e verifikueshme, por nuk mund të publikohet asnjë version i ri. Ndryshimet që ruani këtu mbeten private."
   },
   "publish": {
     "title": "Publiko pasaportën",
@@ -333,7 +371,12 @@
     "version": "Versioni",
     "date": "Publikuar",
     "checksum": "Gjurma (SHA-256)",
-    "onchainIndex": "Indeksi në blockchain"
+    "onchainIndex": "Indeksi në blockchain",
+    "phases": {
+      "queued": "Skica u fiksua dhe u vu në radhë",
+      "writing": "Regjistrimi në Regjistrin Compellio dhe ankorimi në blockchain",
+      "verifying": "Kontrolli i pavarur në blockchain"
+    }
   },
   "events": {
     "title": "Ngjarjet e ciklit të jetës",
@@ -401,7 +444,19 @@
     },
     "checkedAt": "Kontrolluar më",
     "errorCode": "Kodi i gabimit",
-    "document": "dokumenti"
+    "document": "dokumenti",
+    "steps": {
+      "read": "Lexohen të dhënat e publikuara të pasaportës",
+      "hash": "Llogaritet gjurma: SHA-256 mbi formën kanonike RFC 8785",
+      "chain": "Lexohet gjurma e ruajtur në kontratën blockchain të pasaportës",
+      "compare": "Krahasohen të dy gjurmët"
+    },
+    "compare": {
+      "calculated": "Gjurma e të dhënave në këtë faqe",
+      "onchain": "Gjurma e ruajtur në blockchain",
+      "equal": "Identike: të dhënat nuk janë ndryshuar",
+      "different": "Të ndryshme: të dhënat janë ndryshuar"
+    }
   },
   "tamper": {
     "title": "Provojeni: ndryshoni të dhënat",
@@ -484,7 +539,8 @@
     "REVOKED": "Revokuar",
     "lastPublished": "Publikuar së fundi",
     "open": "Hap",
-    "links": "Linqet"
+    "links": "Linqet",
+    "searchHint": "Emri, SKU ose ID e pasaportës"
   },
   "certificates": {
     "intro": "Të gjitha dokumentet mbështetëse të produkteve tuaja. Rinovoni certifikatat para se të skadojnë.",
@@ -494,13 +550,16 @@
       "expiring": "Skadon brenda 60 ditëve",
       "valid": "E vlefshme",
       "none": "Pa datë skadimi"
-    }
+    },
+    "filtered": "Po shfaqen: {state}.",
+    "clearFilter": "Shfaq të gjitha"
   },
   "qr": {
     "intro": "Etiketa gati për printim për çdo pasaportë aktive. Kodi QR hap gjithmonë versionin e fundit.",
     "print": "Printo etiketat",
     "scan": "Skanoni për të hapur pasaportën digjitale të produktit",
-    "empty": "Nuk ka pasaporta aktive. Pasaportat e revokuara e ruajnë kodin QR në faqen e pasaportës, por nuk marrin etiketa të reja."
+    "empty": "Nuk ka pasaporta aktive. Pasaportat e revokuara e ruajnë kodin QR në faqen e pasaportës, por nuk marrin etiketa të reja.",
+    "printAll": "Printo të gjitha etiketat ({n})"
   },
   "activity": {
     "intro": "Kush bëri çfarë dhe kur. Regjistrimet nuk mund të ndryshohen ose fshihen.",
@@ -552,5 +611,11 @@
       "PUBLISHER": "Ndryshon dhe publikon",
       "VIEWER": "Vetëm lexim"
     }
+  },
+  "pagination": {
+    "showing": "Duke shfaqur {from}–{to} nga {total}",
+    "perPage": "Rreshta për faqe",
+    "page": "Faqja {n}",
+    "label": "Faqet"
   }
 }

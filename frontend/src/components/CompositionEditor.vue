@@ -77,11 +77,15 @@ function fillRemainder(i: number): void {
             <input :id="`m-origin-${i}`" v-model="row.originCountry" class="tp-input uppercase" maxlength="2"
               :aria-invalid="!!errorFor(`materials.${i}.originCountry`)" />
           </div>
-          <div class="flex items-end gap-2 sm:col-span-2">
+          <div class="sm:col-span-2">
+            <!-- Spacer the height of a label, so the buttons line up with the inputs, not with the hints below them -->
+            <span class="tp-label hidden select-none sm:block" aria-hidden="true">&nbsp;</span>
+            <div class="flex gap-2">
             <button type="button" class="tp-btn-secondary px-2 text-sm" :disabled="state === 'exact' || state === 'over'"
               @click="fillRemainder(i)">{{ t('composition.fill') }}</button>
             <button type="button" class="tp-btn-danger px-2 text-sm" :aria-label="t('composition.remove', { n: i + 1 })"
               @click="remove(i)">✕</button>
+            </div>
           </div>
         </fieldset>
       </li>

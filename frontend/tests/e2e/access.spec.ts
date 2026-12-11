@@ -2,6 +2,8 @@
 import { expect, test } from '@playwright/test'
 import { loadState, signIn } from './helpers'
 
+const STEPS_NAV = 'Steps'
+
 test('anonymous user is sent to sign in for private pages, API answers 401', async ({ page, request }) => {
   await page.goto('/app/products')
   await expect(page).toHaveURL(/\/login\?redirect=/)
@@ -19,7 +21,7 @@ test('viewer cannot publish', async ({ page }) => {
   const { productId } = loadState()
   await signIn(page, 'viewer')
   await page.goto(`/app/products/${productId}`)
-  await page.getByRole('button', { name: /Review/ }).click()
+  await page.getByRole('navigation', { name: STEPS_NAV }).getByRole('button', { name: /Review/ }).click()
   await expect(page.getByText('Only owners and publishers can publish.')).toBeVisible()
   await expect(page.getByRole('button', { name: /Publish/ }).last()).toBeDisabled()
 })

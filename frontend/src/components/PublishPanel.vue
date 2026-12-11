@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { Check, ExternalLink, Loader2 } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDates } from '@/features/dates'
@@ -32,6 +33,20 @@ watch(
   () => props.draftRevision,
   () => void state.refetch(),
 )
+
+// Progress shown while publishing. QUEUED and PROCESSING are the worker's real states; the worker writes to the
+// Registry and then checks the chain inside PROCESSING, so the last step is only ticked once the job SUCCEEDED.
+const PHASES = ['queued', 'writing', 'verifying'] as const
+const justFinished = ref(false)
+watch(running, (now, before) => {
+  if (now) justFinished.value = false
+  else if (before) justFinished.value = true
+})
+const showSteps = computed(() => running.value || (justFinished.value && last.value?.status === 'SUCCEEDED'))
+const phase = computed(() => {
+  if (!running.value) return PHASES.length // finished: every step done
+  return active.value?.status === 'PROCESSING' ? 1 : 0
+})
 
 // A job just finished: refresh everything that shows publication data
 watch(
@@ -120,10 +135,21 @@ async function reconcile(): Promise<void> {
     <p v-else-if="state.isError.value" class="mt-2 text-danger" role="alert">{{ t('common.loadFailed') }}</p>
     <template v-else-if="s">
       <div>
-        <p v-if="running" class="mt-3 flex items-center gap-2 rounded-md bg-surface p-3 text-brand-ink" role="status" data-testid="publish-status">
-          <span class="inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-brand border-t-transparent" aria-hidden="true" />
-          {{ t(`publish.job.${active?.status}`, { n: active?.passportVersion }) }}
-        </p>
+        <div v-if="showSteps" class="mt-3 rounded-md border border-brand/10 bg-surface p-4" data-testid="publish-progress">
+          <p v-if="running" class="sr-only" role="status" data-testid="publish-status">{{ t(`publish.job.${active?.status}`, { n: active?.passportVersion }) }}</p>
+          <ol class="grid gap-3 sm:grid-cols-3">
+            <li v-for="(ph, i) in PHASES" :key="ph" class="flex items-start gap-2 text-sm" :class="i <= phase ? 'text-brand-ink' : 'text-muted'">
+              <span class="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
+                :class="i < phase ? 'bg-accent-strong text-white' : i === phase ? 'bg-brand/10 text-brand' : 'bg-white text-muted ring-1 ring-brand/10'">
+                <Check v-if="i < phase" class="h-4 w-4" aria-hidden="true" />
+                <Loader2 v-else-if="i === phase" class="h-4 w-4 animate-spin" aria-hidden="true" />
+                <span v-else class="text-xs" aria-hidden="true">{{ i + 1 }}</span>
+              </span>
+              <span>{{ t(`publish.phases.${ph}`) }}</span>
+            </li>
+          </ol>
+        </div>
+        <div v-if="running" />
         <div v-else-if="active?.status === 'UNKNOWN'" class="mt-3 rounded-md bg-warning/10 p-3 text-sm text-warning" role="alert">
           <p class="font-medium">{{ t('publish.unknown.title') }}</p>
           <p class="mt-1">{{ t('publish.unknown.body') }}</p>
@@ -138,9 +164,15 @@ async function reconcile(): Promise<void> {
         <p v-else-if="revoked" class="mt-3 rounded-md bg-danger/10 p-3 text-sm text-danger" role="status" data-testid="revoked-status">
           {{ t('revoke.done', { n: s.passport?.currentVersion }) }}
         </p>
-        <p v-else-if="last?.status === 'SUCCEEDED'" class="mt-3 rounded-md bg-accent-strong/10 p-3 text-sm text-accent-strong" role="status">
-          ✓ {{ t('publish.succeeded', { n: last.passportVersion }) }}
-        </p>
+        <div v-else-if="last?.status === 'SUCCEEDED'" class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-accent-strong/30 bg-accent-strong/10 p-4" data-testid="publish-success">
+          <p class="flex items-center gap-2 font-medium text-accent-strong" role="status">
+            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-accent-strong text-white" aria-hidden="true"><Check class="h-4 w-4" /></span>
+            {{ t('publish.succeeded', { n: last.passportVersion }) }}
+          </p>
+          <a v-if="s.passport?.publicUrl" :href="s.passport.publicUrl" target="_blank" rel="noopener" class="tp-btn-primary">
+            {{ t('publish.openPublic') }} <ExternalLink class="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
       </div>
       <p v-if="error" class="mt-3 text-sm text-danger" role="alert">{{ t(error) }}</p>
 

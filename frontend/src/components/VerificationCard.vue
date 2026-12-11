@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import HashCompare from '@/components/HashCompare.vue'
 import { useDates } from '@/features/dates'
 import { shortHash, VERIFY_TONE } from '@/features/passport/display'
 import type { Verification } from '@/services/api'
@@ -16,7 +17,7 @@ const tones = {
 
 <template>
   <div class="rounded-md border p-4" :class="tones[VERIFY_TONE[result.status] ?? 'bad']" role="status" aria-live="polite" data-testid="verify-result">
-    <p class="text-lg font-semibold">
+    <p class="text-xl font-semibold">
       {{ VERIFY_TONE[result.status] === 'ok' ? '✓' : VERIFY_TONE[result.status] === 'warn' ? '!' : '✕' }}
       {{ t(`verify.status.${result.status}`) }}
     </p>
@@ -24,13 +25,14 @@ const tones = {
     <p v-if="result.changedFields?.length" class="mt-2 text-sm text-ink">
       {{ t('verify.changed') }} <code class="break-all">{{ result.changedFields?.join(', ') }}</code>
     </p>
+    <HashCompare v-if="result.calculatedChecksum && result.blockchainChecksum" class="mt-3" :calculated="result.calculatedChecksum" :onchain="result.blockchainChecksum" />
     <details class="mt-3 text-sm text-ink">
       <summary class="flex min-h-8 cursor-pointer items-center font-medium">{{ t('verify.details') }}</summary>
       <dl class="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr]">
-        <dt class="text-muted">{{ t('verify.calculated') }}</dt>
-        <dd class="break-all font-mono text-xs" :title="result.calculatedChecksum">{{ result.calculatedChecksum }}</dd>
-        <dt class="text-muted">{{ t('verify.onchain') }}</dt>
-        <dd class="break-all font-mono text-xs">{{ result.blockchainChecksum ?? '—' }}</dd>
+        <template v-if="!result.blockchainChecksum">
+          <dt class="text-muted">{{ t('verify.calculated') }}</dt>
+          <dd class="break-all font-mono text-xs" :title="result.calculatedChecksum">{{ result.calculatedChecksum }}</dd>
+        </template>
         <dt class="text-muted">{{ t('verify.method') }}</dt>
         <dd>{{ result.hashAlgorithm }} · {{ result.canonicalization }}</dd>
         <dt class="text-muted">TAR ID</dt>

@@ -6,6 +6,8 @@
 import { expect, test } from '@playwright/test'
 import { saveState, signIn } from './helpers'
 
+const STEPS_NAV = 'Steps'
+
 test.describe.configure({ mode: 'serial' })
 
 const sku = `E2E-CHAIR-${Date.now()}`
@@ -30,7 +32,7 @@ test('manufacturer creates, saves and publishes a passport (real Registry)', asy
   await page.getByLabel('Wood species').fill('Quercus robur')
 
   // Step 2: origin
-  await page.getByRole('button', { name: /Origin/ }).click()
+  await page.getByRole('navigation', { name: STEPS_NAV }).getByRole('button', { name: /Origin/ }).click()
   await page.getByLabel('Country of origin').fill('XK')
   await page.getByLabel('Manufacturing date').fill('2026-11-20')
   await page.getByLabel('Facility name').fill('E2E workshop (synthetic)')
@@ -38,7 +40,7 @@ test('manufacturer creates, saves and publishes a passport (real Registry)', asy
   await page.getByLabel('Facility country').fill('XK')
 
   // Step 3: composition (live total must reach exactly 100 %)
-  await page.getByRole('button', { name: /Materials/ }).click()
+  await page.getByRole('navigation', { name: STEPS_NAV }).getByRole('button', { name: /Materials/ }).click()
   await page.getByLabel('Material', { exact: true }).first().fill('Oak wood')
   await page.getByLabel('Share (%)').first().fill('92')
   await expect(page.getByTestId('composition-total')).toContainText('8 % missing')
@@ -48,7 +50,7 @@ test('manufacturer creates, saves and publishes a passport (real Registry)', asy
   await expect(page.getByTestId('composition-total')).toContainText('complete')
 
   // Step 4: circularity
-  await page.getByRole('button', { name: /Care/ }).click()
+  await page.getByRole('navigation', { name: STEPS_NAV }).getByRole('button', { name: /Care/ }).click()
   await page.getByLabel('Warranty (months)').fill('24')
   await page.getByLabel('Repair instructions (English)').fill('Tighten the screws; re-glue loose joints.')
   await page.getByLabel('Recycling instructions (English)').fill('Separate steel; wood to a wood recycler.')
@@ -60,13 +62,13 @@ test('manufacturer creates, saves and publishes a passport (real Registry)', asy
   productId = page.url().match(/products\/([0-9a-f-]{36})/)![1]!
 
   // Step 5: review → publish through the real worker
-  await page.getByRole('button', { name: /Review/ }).click()
+  await page.getByRole('navigation', { name: STEPS_NAV }).getByRole('button', { name: /Review/ }).click()
   await expect(page.getByText('This draft has everything a passport needs.')).toBeVisible()
   page.once('dialog', (d) => void d.accept())
   await page.getByRole('button', { name: 'Publish passport' }).last().click()
   await expect(page.getByText(/Version 1 is (queued|published)|Publishing version 1/).first()).toBeVisible()
   await expect(page.getByText('Version 1 is published and verified on the blockchain.')).toBeVisible({ timeout: 120_000 })
-  const href = await page.getByRole('link', { name: /Open the public passport/ }).getAttribute('href')
+  const href = await page.getByTestId('publish-success').getByRole('link', { name: /Open the public passport/ }).getAttribute('href')
   publicPath = new URL(href!).pathname
   expect(publicPath).toMatch(/^\/p\/TP-[0-9A-Z]{10}$/)
   saveState({ productId, publicId: publicPath.slice(3), path: publicPath })
@@ -90,7 +92,7 @@ test('anonymous buyer opens the public passport and sees the real on-chain resul
 test('lifecycle event is published as version 2', async ({ page }) => {
   await signIn(page, 'owner')
   await page.goto(`/app/products/${productId}`)
-  await page.getByRole('button', { name: /Review/ }).click()
+  await page.getByRole('navigation', { name: STEPS_NAV }).getByRole('button', { name: /Review/ }).click()
   const events = page.getByRole('region', { name: 'Lifecycle events' })
   await events.getByLabel('Event', { exact: true }).selectOption('INSPECTED')
   await events.getByLabel('Description (English)').fill('Quality inspection before delivery (E2E).')
@@ -100,7 +102,7 @@ test('lifecycle event is published as version 2', async ({ page }) => {
   await page.getByRole('button', { name: 'Publish version 2' }).click()
   await expect(page.getByText('Version 2 is published and verified on the blockchain.')).toBeVisible({ timeout: 120_000 })
   await expect(page.getByRole('table')).toContainText('v2')
-  await expect(page.getByText('in version 2')).toBeVisible()
+  await expect(events.getByText('in version 2', { exact: true })).toBeVisible()
 })
 
 test('version history, older version still verified, tamper mismatch, language switch', async ({ browser }) => {
@@ -110,7 +112,7 @@ test('version history, older version still verified, tamper mismatch, language s
   await page.getByRole('button', { name: 'English' }).click()
   await expect(page.getByText(/Version 2 of 2/)).toBeVisible()
   await expect(page.getByTestId('verify-result').first()).toContainText('Verified', { timeout: 30_000 })
-  await expect(page.getByRole('heading', { name: 'Product history' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Product journey' })).toBeVisible()
   await expect(page.getByText('Quality inspection before delivery (E2E).')).toBeVisible()
 
   // Version history → v1

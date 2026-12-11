@@ -2,6 +2,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import PageHeader from '@/components/ui/PageHeader.vue'
+import Pagination from '@/components/ui/Pagination.vue'
 import { useDates } from '@/features/dates'
 import { shortHash } from '@/features/passport/display'
 import { api, ApiError } from '@/services/api'
@@ -11,15 +13,14 @@ const { t, te } = useI18n()
 const { fd } = useDates()
 const auth = useAuthStore()
 const page = ref(1)
-const PAGE_SIZE = 25
+const pageSize = ref(25)
 const log = useQuery({
-  queryKey: computed(() => ['audit', auth.organizationId, page.value]),
-  queryFn: () => api.auditLog(page.value, PAGE_SIZE),
+  queryKey: computed(() => ['audit', auth.organizationId, page.value, pageSize.value]),
+  queryFn: () => api.auditLog(page.value, pageSize.value),
   placeholderData: keepPreviousData,
   retry: (n, e) => !(e instanceof ApiError && e.problem.status === 403) && n < 2,
 })
 const forbidden = computed(() => log.error.value instanceof ApiError && log.error.value.problem.status === 403)
-const pages = computed(() => Math.max(1, Math.ceil((log.data.value?.total ?? 0) / PAGE_SIZE)))
 // vue-i18n reads dots as nesting, so 'passport.published' is stored as 'passport_published'
 const actionLabel = (a: string) => {
   const key = `activity.actions.${a.replace(/\./g, '_')}`
@@ -42,13 +43,13 @@ function summary(d: Record<string, unknown>): string {
 
 <template>
   <section>
-    <h1 class="text-2xl font-semibold text-brand-ink">{{ t('nav.activity') }}</h1>
-    <p class="mt-1 text-muted">{{ t('activity.intro') }}</p>
+    <PageHeader :title="t('nav.activity')" :intro="t('activity.intro')" />
     <p v-if="forbidden" class="tp-card mt-6 text-muted" role="alert">{{ t('activity.ownersOnly') }}</p>
     <p v-else-if="log.isPending.value" class="mt-6 text-muted" role="status">{{ t('common.loading') }}</p>
     <p v-else-if="log.isError.value" class="mt-6 text-danger" role="alert">{{ t('common.loadFailed') }}</p>
     <div v-else-if="!log.data.value?.items.length" class="tp-card mt-6 text-center text-muted">{{ t('activity.empty') }}</div>
-    <ol v-else class="tp-card mt-6 divide-y divide-brand/5 p-0 md:p-0">
+    <div v-else class="tp-card mt-6 overflow-hidden p-0 md:p-0">
+    <ol class="divide-y divide-brand/5">
       <li v-for="e in log.data.value.items" :key="e.id" class="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-3 text-sm">
         <time :datetime="e.createdAt" class="w-40 shrink-0 text-muted">{{ fd(e.createdAt, 'short') }}</time>
         <span class="font-medium text-brand-ink">{{ actionLabel(e.action) }}</span>
@@ -56,11 +57,8 @@ function summary(d: Record<string, unknown>): string {
         <span v-if="summary(e.details)" class="font-mono text-xs text-muted">{{ summary(e.details) }}</span>
       </li>
     </ol>
-    <nav v-if="pages > 1" class="mt-4 flex items-center justify-end gap-3" :aria-label="t('products.pagination')">
-      <button type="button" class="tp-btn-secondary" :disabled="page <= 1" @click="page--">{{ t('common.previous') }}</button>
-      <span class="text-sm text-muted">{{ t('products.page', { page, pages }) }}</span>
-      <button type="button" class="tp-btn-secondary" :disabled="page >= pages" @click="page++">{{ t('common.next') }}</button>
-    </nav>
+    <Pagination v-model:page="page" v-model:page-size="pageSize" :total="log.data.value.total" :sizes="[10, 25, 50]" />
+    </div>
     <p class="mt-3 text-xs text-muted">{{ t('activity.note') }}</p>
   </section>
 </template>

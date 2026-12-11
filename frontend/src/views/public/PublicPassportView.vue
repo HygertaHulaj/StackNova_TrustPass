@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query'
+import { BadgeCheck, CalendarClock, Hammer, History, Loader2, MapPin, ShieldAlert, ShieldCheck, TreePine, Wrench } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDates } from '@/features/dates'
 import { useRoute, useRouter } from 'vue-router'
 import VerificationCard from '@/components/VerificationCard.vue'
+import VerifySequence from '@/components/VerifySequence.vue'
 import { countryName, pickText, shortHash, type Localized } from '@/features/passport/display'
 import { expiryState, sha256Hex, type PublicEvidence } from '@/features/passport/evidence'
 import { ApiError, publicApi, type Verification } from '@/services/api'
@@ -33,10 +35,52 @@ const verification = useQuery({
   staleTime: 0,
 })
 
+// The steps animation and the backend call run together; the result appears when both are done.
+const stepsDone = ref(false)
+const showResult = computed(() => stepsDone.value && !verification.isFetching.value)
+const vStatus = computed(() => (showResult.value ? verification.data.value?.status : undefined))
+const badge = computed(() => {
+  if (verification.isError.value) return { key: 'unavailable', cls: 'bg-warning text-white', icon: ShieldAlert }
+  if (!vStatus.value) return { key: 'checking', cls: 'bg-white/15 text-white', icon: Loader2 }
+  if (vStatus.value === 'VERIFIED' && p.value?.status === 'REVOKED') return { key: 'revokedVerified', cls: 'bg-white text-danger', icon: ShieldAlert }
+  if (vStatus.value === 'VERIFIED') return { key: 'verified', cls: 'bg-accent text-brand-ink', icon: BadgeCheck }
+  if (vStatus.value === 'UNAVAILABLE') return { key: 'unavailable', cls: 'bg-warning text-white', icon: ShieldAlert }
+  return { key: 'failed', cls: 'bg-danger text-white', icon: ShieldAlert }
+})
+function scrollToVerify(): void {
+  document.getElementById('verify-h')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
 const text = (v: Localized) => pickText(v, locale.value)
 const pct = (bp: number) => n(bp / 100, { maximumFractionDigits: 2 })
 const attrs = computed(() => (doc.value?.product?.categoryAttributes ?? {}) as Record<string, any>)
 const yesNo = (v: unknown) => (v === true ? t('common.yes') : v === false ? t('common.no') : undefined)
+
+const mainMaterial = computed(() => {
+  const list = (doc.value?.composition ?? []) as { material: string; percentageBasisPoints: number }[]
+  return [...list].sort((a, b) => b.percentageBasisPoints - a.percentageBasisPoints)[0]
+})
+const MATERIAL_COLORS = ['bg-brand', 'bg-accent', 'bg-accent-strong', 'bg-brand-ink', 'bg-muted']
+
+/** One chronological story: manufacture, lifecycle events and every anchored version (the last one may be the revocation). */
+type JourneyItem = { key: string; date: string; kind: 'made' | 'event' | 'version' | 'revoked'; title: string; sub?: string; version?: number }
+const journey = computed<JourneyItem[]>(() => {
+  if (!p.value || !doc.value) return []
+  const items: JourneyItem[] = []
+  const d = doc.value
+  if (d.product.manufacturedOn)
+    items.push({ key: 'made', date: d.product.manufacturedOn, kind: 'made', title: t('passport.journeyMade'),
+      sub: [d.manufacturer.facility?.name, d.manufacturer.facility?.city].filter(Boolean).join(', ') })
+  for (const e of d.lifecycleEvents ?? [])
+    items.push({ key: `e-${e.eventId}`, date: e.occurredAt, kind: 'event', title: t(`events.types.${e.type}`), sub: text(e.description) ?? e.actor })
+  for (const v of p.value.versions) {
+    const revoked = p.value.status === 'REVOKED' && v.passportVersion === p.value.currentVersion
+    items.push({ key: `v-${v.passportVersion}`, date: v.publishedAt, kind: revoked ? 'revoked' : 'version', version: v.passportVersion,
+      title: t(revoked ? 'passport.journeyRevoked' : 'passport.journeyPublished', { v: v.passportVersion }) })
+  }
+  return items.sort((a, b) => a.date.localeCompare(b.date))
+})
+const journeyIcon = { made: Hammer, event: Wrench, version: ShieldCheck, revoked: ShieldAlert }
 
 function showVersion(v: number): void {
   void router.replace({ query: v === p.value?.currentVersion ? {} : { version: String(v) } })
@@ -110,31 +154,57 @@ async function checkCopy(): Promise<void> {
   </div>
 
   <article v-else-if="p && doc" class="space-y-6">
-    <header class="tp-card">
-      <p class="text-sm text-muted">{{ t('passport.title') }} · <span class="font-mono">{{ p.publicId }}</span></p>
-      <h1 class="mt-1 text-2xl font-semibold text-brand-ink">{{ text(doc.product.name) ?? doc.product.sku }}</h1>
-      <p class="mt-1 text-muted">
+    <header class="overflow-hidden rounded-xl bg-gradient-to-br from-brand to-brand-ink p-5 text-white shadow-md md:p-8">
+      <p class="text-sm text-white/80">{{ t('passport.title') }} · <span class="font-mono">{{ p.publicId }}</span></p>
+      <h1 class="mt-2 text-3xl font-semibold leading-tight md:text-4xl">{{ text(doc.product.name) ?? doc.product.sku }}</h1>
+      <p class="mt-2 text-white/85">
         <template v-if="attrs.furnitureType">{{ t(`furniture.${attrs.furnitureType}`) }} · </template>{{ doc.manufacturer.name }}
       </p>
-      <p class="mt-3 text-sm">
-        {{ t('passport.versionLine', { v: p.passportVersion, total: p.currentVersion, date: fd(p.publishedAt, 'short') }) }}
-        <span v-if="!p.isCurrent" class="ml-2 rounded bg-warning/10 px-2 py-0.5 text-warning">{{ t('passport.oldVersion') }}</span>
-        <span v-if="p.status === 'REVOKED'" class="ml-2 rounded bg-danger/10 px-2 py-0.5 text-danger">{{ t('passport.revoked') }}</span>
-      </p>
-      <p v-if="text(doc.product.description)" class="mt-3">{{ text(doc.product.description) }}</p>
-      <div v-if="p.status === 'REVOKED'" class="mt-4 rounded-md border border-danger/30 bg-danger/10 p-3 text-danger" role="alert" data-testid="revoked-banner">
+      <div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
+        <span class="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1"><MapPin class="h-4 w-4" aria-hidden="true" />{{ t('passport.madeIn', { country: countryName(doc.product.originCountry, locale) }) }}</span>
+        <span class="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1"><History class="h-4 w-4" aria-hidden="true" />{{ t('passport.versionLine', { v: p.passportVersion, total: p.currentVersion, date: fd(p.publishedAt, 'short') }) }}</span>
+        <span v-if="!p.isCurrent" class="rounded-full bg-warning px-3 py-1 font-medium">{{ t('passport.oldVersion') }}</span>
+        <span v-if="p.status === 'REVOKED'" class="rounded-full bg-danger px-3 py-1 font-medium">{{ t('passport.revoked') }}</span>
+      </div>
+      <button type="button" class="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full px-5 py-2 text-base font-semibold shadow-sm transition-colors"
+        :class="badge.cls" data-testid="trust-badge" aria-live="polite" @click="scrollToVerify">
+        <component :is="badge.icon" class="h-5 w-5" :class="badge.key === 'checking' ? 'animate-spin' : ''" aria-hidden="true" />
+        {{ t(`passport.badge.${badge.key}`) }}
+        <span class="hidden text-sm font-normal opacity-90 sm:inline">· {{ t('passport.badge.how') }}</span>
+      </button>
+      <p v-if="text(doc.product.description)" class="mt-4 max-w-2xl text-white/90">{{ text(doc.product.description) }}</p>
+      <div v-if="p.status === 'REVOKED'" class="mt-4 rounded-md border border-white/30 bg-danger/90 p-3 text-white" role="alert" data-testid="revoked-banner">
         <p class="font-semibold">{{ t('revoke.publicTitle') }}</p>
         <p class="mt-1 text-sm">{{ t('revoke.publicBody') }}</p>
       </div>
     </header>
 
-    <section aria-labelledby="verify-h" class="tp-card">
+    <dl class="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div class="tp-card flex items-start gap-3 p-3 md:p-4">
+        <MapPin class="mt-0.5 h-5 w-5 shrink-0 text-accent-strong" aria-hidden="true" />
+        <div><dt class="text-xs text-muted">{{ t('passport.facts.origin') }}</dt><dd class="font-semibold text-brand-ink">{{ countryName(doc.product.originCountry, locale) }}</dd></div>
+      </div>
+      <div v-if="mainMaterial" class="tp-card flex items-start gap-3 p-3 md:p-4">
+        <TreePine class="mt-0.5 h-5 w-5 shrink-0 text-accent-strong" aria-hidden="true" />
+        <div><dt class="text-xs text-muted">{{ t('passport.facts.mainMaterial') }}</dt><dd class="font-semibold text-brand-ink">{{ mainMaterial.material }} <span class="whitespace-nowrap">· {{ pct(mainMaterial.percentageBasisPoints) }}&nbsp;%</span></dd></div>
+      </div>
+      <div class="tp-card flex items-start gap-3 p-3 md:p-4">
+        <ShieldCheck class="mt-0.5 h-5 w-5 shrink-0 text-accent-strong" aria-hidden="true" />
+        <div><dt class="text-xs text-muted">{{ t('passport.warranty') }}</dt><dd class="font-semibold text-brand-ink">{{ t('passport.months', { n: doc.product.warrantyMonths }) }}</dd></div>
+      </div>
+      <div class="tp-card flex items-start gap-3 p-3 md:p-4">
+        <CalendarClock class="mt-0.5 h-5 w-5 shrink-0 text-accent-strong" aria-hidden="true" />
+        <div><dt class="text-xs text-muted">{{ t('passport.facts.versions') }}</dt><dd class="font-semibold text-brand-ink">{{ p.currentVersion }}</dd></div>
+      </div>
+    </dl>
+
+    <section aria-labelledby="verify-h" class="tp-card scroll-mt-4">
       <h2 id="verify-h" class="text-lg font-semibold text-brand-ink">{{ t('verify.title') }}</h2>
       <p class="mt-1 text-sm text-muted">{{ t('verify.intro') }}</p>
-      <div class="mt-3">
-        <p v-if="verification.isFetching.value" class="text-muted" role="status">{{ t('verify.checking') }}</p>
-        <p v-else-if="verification.isError.value" class="text-danger" role="alert">{{ t('verify.failed') }}</p>
-        <VerificationCard v-else-if="verification.data.value" :result="verification.data.value" />
+      <VerifySequence class="mt-4" :busy="verification.isFetching.value" :contract="p.anchor.contractAddress" :index="p.anchor.onchainIndex" @finished="stepsDone = $event" />
+      <div class="mt-4">
+        <p v-if="verification.isError.value" class="text-danger" role="alert">{{ t('verify.failed') }}</p>
+        <VerificationCard v-else-if="showResult && verification.data.value" :result="verification.data.value" />
       </div>
       <button type="button" class="tp-btn-secondary mt-3" :disabled="verification.isFetching.value" @click="verification.refetch()">
         {{ t('verify.again') }}
@@ -160,13 +230,16 @@ async function checkCopy(): Promise<void> {
 
     <section aria-labelledby="mat-h" class="tp-card">
       <h2 id="mat-h" class="text-lg font-semibold text-brand-ink">{{ t('passport.materials') }}</h2>
-      <ul class="mt-3 space-y-3">
+      <div class="mt-3 flex h-4 overflow-hidden rounded-full bg-surface" aria-hidden="true">
+        <div v-for="(m, i) in doc.composition" :key="i" :class="MATERIAL_COLORS[Number(i) % MATERIAL_COLORS.length]" :style="{ width: `${m.percentageBasisPoints / 100}%` }" />
+      </div>
+      <ul class="mt-4 space-y-3">
         <li v-for="(m, i) in doc.composition" :key="i">
           <div class="flex justify-between gap-3">
-            <span>{{ m.material }}<span v-if="m.originCountry" class="text-sm text-muted"> · {{ countryName(m.originCountry, locale) }}</span></span>
+            <span class="flex items-center gap-2"><span class="inline-block h-3 w-3 rounded-full" :class="MATERIAL_COLORS[Number(i) % MATERIAL_COLORS.length]" aria-hidden="true" />{{ m.material }}<span v-if="m.originCountry" class="text-sm text-muted"> · {{ countryName(m.originCountry, locale) }}</span></span>
             <span class="font-medium">{{ pct(m.percentageBasisPoints) }} %</span>
           </div>
-          <div class="mt-1 h-2 rounded bg-surface" aria-hidden="true"><div class="h-2 rounded bg-accent" :style="{ width: `${m.percentageBasisPoints / 100}%` }" /></div>
+          
           <p v-if="m.recycledContentBasisPoints != null" class="mt-1 text-sm text-muted">{{ t('passport.recycled', { p: pct(m.recycledContentBasisPoints) }) }}</p>
         </li>
       </ul>
@@ -227,29 +300,30 @@ async function checkCopy(): Promise<void> {
       </ul>
     </section>
 
-    <section v-if="doc.lifecycleEvents.length" aria-labelledby="life-h" class="tp-card">
-      <h2 id="life-h" class="text-lg font-semibold text-brand-ink">{{ t('passport.lifecycle') }}</h2>
-      <ol class="mt-3 space-y-3 border-l-2 border-accent pl-4">
-        <li v-for="e in doc.lifecycleEvents" :key="e.eventId">
-          <p class="font-medium">{{ t(`events.types.${e.type}`) }} <span class="text-sm font-normal text-muted">· {{ fd(e.occurredAt, 'short') }}</span></p>
-          <p v-if="text(e.description)" class="text-sm">{{ text(e.description) }}</p>
-          <p class="text-xs text-muted">{{ e.actor }}</p>
+    <section aria-labelledby="journey-h" class="tp-card">
+      <h2 id="journey-h" class="text-lg font-semibold text-brand-ink">{{ t('passport.journey') }}</h2>
+      <p class="mt-1 text-sm text-muted">{{ t('passport.journeyIntro') }}</p>
+      <ol class="mt-4 space-y-0" data-testid="journey">
+        <li v-for="(j, i) in journey" :key="j.key" class="relative flex gap-4 pb-5 last:pb-0">
+          <span v-if="i < journey.length - 1" class="absolute left-[15px] top-8 h-[calc(100%-1.5rem)] w-0.5 bg-brand/15" aria-hidden="true" />
+          <span class="relative z-10 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
+            :class="j.kind === 'revoked' ? 'bg-danger/10 text-danger' : j.kind === 'version' ? 'bg-accent-strong/10 text-accent-strong' : 'bg-brand/10 text-brand'">
+            <component :is="journeyIcon[j.kind]" class="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="font-medium text-brand-ink">{{ j.title }}
+              <span v-if="j.version === p.currentVersion" class="ml-1 text-sm font-normal text-accent-strong">· {{ t('passport.current') }}</span>
+            </p>
+            <p class="text-sm text-muted"><time :datetime="j.date">{{ fd(j.date, j.kind === 'made' ? 'date' : 'short') }}</time><template v-if="j.sub"> · {{ j.sub }}</template></p>
+            <template v-if="j.version">
+              <button v-if="j.version !== p.passportVersion" type="button" class="tp-link px-0 text-sm" @click="showVersion(j.version)">
+                {{ t('passport.viewVersion', { v: j.version }) }}
+              </button>
+              <span v-else class="text-sm text-muted">{{ t('passport.viewing') }}</span>
+            </template>
+          </div>
         </li>
       </ol>
-    </section>
-
-    <section aria-labelledby="hist-h" class="tp-card">
-      <h2 id="hist-h" class="text-lg font-semibold text-brand-ink">{{ t('passport.history') }}</h2>
-      <ul class="mt-3 divide-y divide-brand/5">
-        <li v-for="v in p.versions" :key="v.passportVersion" class="flex flex-wrap items-center justify-between gap-2 py-2">
-          <span>v{{ v.passportVersion }} · {{ fd(v.publishedAt, 'short') }}
-            <span v-if="v.passportVersion === p.currentVersion" class="text-sm text-accent-strong"> · {{ t('passport.current') }}</span></span>
-          <button v-if="v.passportVersion !== p.passportVersion" type="button" class="tp-link px-1 text-sm" @click="showVersion(v.passportVersion)">
-            {{ t('passport.viewVersion', { v: v.passportVersion }) }}
-          </button>
-          <span v-else class="text-sm text-muted">{{ t('passport.viewing') }}</span>
-        </li>
-      </ul>
     </section>
 
     <section aria-labelledby="tamper-h" class="tp-card">

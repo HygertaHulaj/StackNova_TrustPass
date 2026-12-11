@@ -13,7 +13,9 @@
     "certificates": "Certificates",
     "qrCodes": "QR codes",
     "activity": "Activity",
-    "organization": "Organisation"
+    "organization": "Organisation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "language": {
     "label": "Language",
@@ -74,7 +76,26 @@
     "viewing": "shown",
     "qr": "QR code",
     "qrHelp": "The QR code always opens the latest version of this passport.",
-    "manufacturerDeclared": "Declared by the manufacturer. TrustPass does not independently verify the manufacturer's identity."
+    "manufacturerDeclared": "Declared by the manufacturer. TrustPass does not independently verify the manufacturer's identity.",
+    "madeIn": "Made in {country}",
+    "journey": "Product journey",
+    "journeyIntro": "Everything recorded about this product, oldest first. Every published version is anchored on the blockchain.",
+    "journeyMade": "Manufactured",
+    "journeyPublished": "Passport version {v} published",
+    "journeyRevoked": "Passport revoked (version {v})",
+    "facts": {
+      "origin": "Origin",
+      "mainMaterial": "Main material",
+      "versions": "Published versions"
+    },
+    "badge": {
+      "checking": "Checking the blockchain…",
+      "verified": "Verified on the blockchain",
+      "failed": "Does not match the blockchain",
+      "unavailable": "Check not possible right now",
+      "how": "see how",
+      "revokedVerified": "Revoked · record verified on the blockchain"
+    }
   },
   "login": {
     "title": "Manufacturer sign in",
@@ -113,7 +134,19 @@
     "drafts": "Drafts",
     "ready": "Drafts ready to publish",
     "archived": "Archived",
-    "empty": "You have no products yet. Create your first product draft to start."
+    "empty": "You have no products yet. Create your first product draft to start.",
+    "welcome": "Welcome back, {name}. Here is the state of your passports.",
+    "viewPassports": "View passports",
+    "recentPassports": "Latest passports",
+    "recentActivity": "Recent activity",
+    "all": "See all",
+    "stats": {
+      "products": "Active products",
+      "active": "Published passports",
+      "unpublished": "Not published yet",
+      "revoked": "Revoked passports",
+      "expiring": "Certificates expiring within 60 days"
+    }
   },
   "granularity": {
     "ITEM": "Single item",
@@ -138,7 +171,9 @@
     "passport": "Passport",
     "notPublished": "Not published",
     "active": "Active",
-    "publishedVersion": "Published v{n}"
+    "publishedVersion": "Published v{n}",
+    "revokedVersion": "Revoked v{n}",
+    "intro": "Your product records. Each one can be published as a digital passport."
   },
   "composition": {
     "help": "List every material. Shares must add up to exactly 100 %.",
@@ -279,7 +314,10 @@
     "unpublishedChanges": "has unpublished changes",
     "neverPublished": "Not published yet",
     "publishing": "Publishing…",
-    "revokedBadge": "Revoked in version {n}"
+    "revokedBadge": "Revoked in version {n}",
+    "stepOf": "Step {n} of {total}",
+    "nextStep": "Next: {step}",
+    "revokedNote": "This passport was revoked. Its history stays public and verifiable, but no new version can be published. Changes you save here stay private."
   },
   "publish": {
     "title": "Publish passport",
@@ -333,7 +371,12 @@
     "version": "Version",
     "date": "Published",
     "checksum": "Checksum",
-    "onchainIndex": "On-chain index"
+    "onchainIndex": "On-chain index",
+    "phases": {
+      "queued": "Draft frozen and queued",
+      "writing": "Registering with the Compellio Registry and anchoring on the blockchain",
+      "verifying": "Independent check on the blockchain"
+    }
   },
   "events": {
     "title": "Lifecycle events",
@@ -401,7 +444,19 @@
     },
     "checkedAt": "Checked at",
     "errorCode": "Error code",
-    "document": "document"
+    "document": "document",
+    "steps": {
+      "read": "Read the published passport data",
+      "hash": "Compute its fingerprint: SHA-256 over the RFC 8785 canonical form",
+      "chain": "Read the fingerprint stored in the passport's blockchain contract",
+      "compare": "Compare the two fingerprints"
+    },
+    "compare": {
+      "calculated": "Fingerprint of the data on this page",
+      "onchain": "Fingerprint stored on the blockchain",
+      "equal": "Identical: the data has not been changed",
+      "different": "Different: the data was changed"
+    }
   },
   "tamper": {
     "title": "Try it: change the data",
@@ -484,7 +539,8 @@
     "REVOKED": "Revoked",
     "lastPublished": "Last published",
     "open": "Open",
-    "links": "Links"
+    "links": "Links",
+    "searchHint": "Name, SKU or passport ID"
   },
   "certificates": {
     "intro": "All supporting documents across your products. Renew certificates before they expire.",
@@ -494,13 +550,16 @@
       "expiring": "Expires within 60 days",
       "valid": "Valid",
       "none": "No expiry date"
-    }
+    },
+    "filtered": "Showing: {state}.",
+    "clearFilter": "Show all"
   },
   "qr": {
     "intro": "Print-ready labels for every active passport. The QR code always opens the latest version.",
     "print": "Print labels",
     "scan": "Scan to open the digital product passport",
-    "empty": "No active passports. Revoked passports keep their QR code on the passport page, but get no new labels."
+    "empty": "No active passports. Revoked passports keep their QR code on the passport page, but get no new labels.",
+    "printAll": "Print all labels ({n})"
   },
   "activity": {
     "intro": "Who did what, and when. Entries cannot be edited or deleted.",
@@ -552,5 +611,11 @@
       "PUBLISHER": "Edits and publishes",
       "VIEWER": "Read only"
     }
+  },
+  "pagination": {
+    "showing": "Showing {from}–{to} of {total}",
+    "perPage": "Rows per page",
+    "page": "Page {n}",
+    "label": "Pages"
   }
 }

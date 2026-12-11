@@ -78,6 +78,8 @@ describe('PublicPassportView', () => {
   it('renders the anchored document and verifies it automatically', async () => {
     const fetchMock = vi.fn(async (url: string) => (url.includes('/verify') ? json(200, verification) : json(200, passport)))
     vi.stubGlobal('fetch', fetchMock)
+    // Reduced motion: the verification steps are shown at once (no pacing timers in the test)
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }))
     const { router, plugins: p } = plugins()
     await router.push('/p/TP-7Q2M9X4K1D')
     const w = mount(PublicPassportView, { props: { publicId: 'TP-7Q2M9X4K1D' }, global: { plugins: p } })
@@ -86,6 +88,9 @@ describe('PublicPassportView', () => {
     expect(w.text()).toContain('Oak chair')
     expect(w.text()).toContain('Kosovo')
     expect(w.get('[data-testid=verify-result]').text()).toContain('Verified')
+    expect(w.get('[data-testid=trust-badge]').text()).toContain('Verified on the blockchain')
+    expect(w.get('[data-testid=hash-compare]').text()).toContain('Identical')
+    expect(w.get('[data-testid=journey]').text()).toContain('Passport version 1 published')
     expect(fetchMock).toHaveBeenCalledWith('/api/v1/public/passports/TP-7Q2M9X4K1D/verify?version=1', expect.anything())
   })
 
@@ -131,6 +136,24 @@ describe('PublishPanel', () => {
     await flushPromises()
     expect(w.text()).toContain('Publishing version 1')
     expect(w.text()).not.toContain('is published and verified')
+    // Stepper: step 1 done, step 2 (registry + chain write) running, step 3 (independent check) not yet ticked
+    const steps = w.get('[data-testid=publish-progress]').findAll('li')
+    expect(steps).toHaveLength(3)
+    expect(steps[0]!.find('svg').exists()).toBe(true)
+    expect(steps[1]!.find('.animate-spin').exists()).toBe(true)
+    expect(steps[2]!.text()).toContain('3')
+  })
+
+  it('shows a success card with a link to the public page once the job SUCCEEDED', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(200, {
+      ...state, hasUnpublishedChanges: false, lastJob: { ...job('SUCCEEDED', null) },
+      passport: { publicId: 'TP-7Q2M9X4K1D', publicUrl: 'http://x/p/TP-7Q2M9X4K1D', currentVersion: 1, status: 'ACTIVE', tarId: 'urn:tar:x' },
+    })))
+    const w = mountPanel('OWNER')
+    await flushPromises()
+    const card = w.get('[data-testid=publish-success]')
+    expect(card.text()).toContain('Version 1 is published and verified on the blockchain.')
+    expect(card.get('a').attributes('href')).toBe('http://x/p/TP-7Q2M9X4K1D')
   })
 
   const job = (status: string, errorCode: string | null) => ({
