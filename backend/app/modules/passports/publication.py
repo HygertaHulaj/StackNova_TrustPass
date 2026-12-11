@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import ApiError
 from app.database.models import (
     ACTIVE_JOB_STATUSES,
+    EvidenceDocument,
     LifecycleEvent,
     Organization,
     Passport,
@@ -36,9 +37,10 @@ from app.integrations.compellio.exceptions import (
 from app.integrations.compellio.schemas import TarRecord
 from app.integrations.compellio.tar_id import TarId
 from app.modules.audit.service import record
+from app.modules.evidence import service as evidence
 from app.modules.products import service as products
 
-from .builder import build_payload, new_public_id, schema_errors
+from .builder import build_payload, new_public_id, schema_errors, utc_stamp
 
 log = logging.getLogger("trustpass.publication")
 
@@ -96,16 +98,9 @@ def request_publish(
         passport = Passport(organization_id=org_id, product_id=product.id, public_id=new_public_id(), status="ACTIVE")
         db.add(passport)
         db.flush()
-    running = active_job(db, passport.id)
-    if running is not None:
-        raise ApiError(
-            409,
-            "A publication is already in progress",
-            "",
-            "publication_in_progress",
-            jobId=str(running.id),
-            jobStatus=running.status,
-        )
+    if passport.status == "REVOKED":
+        raise ApiError(409, "This passport was revoked; it cannot be published again", "", "passport_revoked")
+    _ensure_idle(db, passport)
     previous = latest_version(db, passport.id)
     if previous is not None and previous.draft_revision == product.draft_revision:
         raise ApiError(409, "Nothing changed since the last published version", "", "no_changes")
@@ -121,7 +116,35 @@ def request_publish(
         publication_id=job_id,
         published_at=_now(),
         previous_checksum=previous.checksum if previous else None,
+        evidence=evidence.payload_entries(evidence.list_for_product(db, product.id)),
     )
+    return _queue(
+        db, passport, job_id, user_id, "UPDATE" if passport.tar_id else "CREATE", payload, product.draft_revision
+    )
+
+
+def _ensure_idle(db: Session, passport: Passport) -> None:
+    running = active_job(db, passport.id)
+    if running is not None:
+        raise ApiError(
+            409,
+            "A publication is already in progress",
+            "",
+            "publication_in_progress",
+            jobId=str(running.id),
+            jobStatus=running.status,
+        )
+
+
+def _queue(
+    db: Session,
+    passport: Passport,
+    job_id: uuid.UUID,
+    user_id: uuid.UUID,
+    kind: str,
+    payload: dict[str, Any],
+    draft_revision: int,
+) -> PublicationJob:
     problems = schema_errors(payload)
     if problems:  # readiness should prevent this; never anchor a payload that breaks our own schema
         raise ApiError(422, "The passport does not match schema v1", "", "schema_invalid", errors=problems)
@@ -129,12 +152,12 @@ def request_publish(
     job = PublicationJob(
         id=job_id,
         passport_id=passport.id,
-        organization_id=org_id,
+        organization_id=passport.organization_id,
         requested_by=user_id,
-        kind="UPDATE" if passport.tar_id else "CREATE",
+        kind=kind,
         status="QUEUED",
-        passport_version=version,
-        draft_revision=product.draft_revision,
+        passport_version=payload["passportVersion"],
+        draft_revision=draft_revision,
         payload=payload,
         canonical_payload=canonical,
         checksum=sha256_hex(canonical),
@@ -146,6 +169,32 @@ def request_publish(
         db.rollback()
         raise ApiError(409, "A publication is already in progress", "", "publication_in_progress") from None
     return job
+
+
+def request_revoke(db: Session, org_id: uuid.UUID, product_id: uuid.UUID, user_id: uuid.UUID) -> PublicationJob:
+    """Revocation is a new anchored version: the last published document with `status: REVOKED`.
+
+    Unpublished draft changes are NOT included (revoking must not publish new claims). Earlier versions stay
+    readable and keep verifying: revocation changes the passport's business status, not past integrity.
+    """
+    product = products.load(db, org_id, product_id, for_update=True)
+    passport = db.scalar(select(Passport).where(Passport.product_id == product.id).with_for_update())
+    previous = latest_version(db, passport.id) if passport else None
+    if passport is None or previous is None:
+        raise ApiError(409, "Only a published passport can be revoked", "", "not_published")
+    if passport.status == "REVOKED":
+        raise ApiError(409, "This passport is already revoked", "", "passport_revoked")
+    _ensure_idle(db, passport)
+    job_id = uuid.uuid4()
+    payload = dict(payload_from(previous))
+    payload.update(
+        status="REVOKED",
+        passportVersion=previous.passport_version + 1,
+        publicationId=str(job_id),
+        publishedAt=utc_stamp(_now()),
+        previousChecksum=previous.checksum,
+    )
+    return _queue(db, passport, job_id, user_id, "UPDATE", payload, previous.draft_revision)
 
 
 # ---------------------------------------------------------------- worker side
@@ -217,6 +266,16 @@ def complete(db: Session, job: PublicationJob, result: AnchorResult) -> Passport
     ):
         if str(ev.id) in published_ids:
             ev.first_published_version = job.passport_version
+    published_hashes = {d["sha256"] for d in job.payload.get("complianceEvidence", [])}
+    for doc in db.scalars(
+        select(EvidenceDocument).where(
+            EvidenceDocument.product_id == passport.product_id, EvidenceDocument.first_published_version.is_(None)
+        )
+    ):
+        if doc.sha256 in published_hashes:
+            doc.first_published_version = job.passport_version
+    if job.payload.get("status") == "REVOKED":
+        passport.status = "REVOKED"
     job.status, job.finished_at, job.error_code, job.error_detail = "SUCCEEDED", _now(), None, None
     record(
         db,

@@ -27,6 +27,7 @@ from .schemas import (
     PublicationJobOut,
     PublicationState,
     PublishRequest,
+    RevokeRequest,
     VersionSummary,
 )
 
@@ -69,6 +70,38 @@ def publish(
         ctx.user.id,
         ctx.organization_id,
         {"passportVersion": job.passport_version, "checksum": job.checksum},
+    )
+    db.commit()
+    out = _job_out(job)
+    assert out is not None
+    return out
+
+
+@router.post(
+    "/products/{product_id}/revoke",
+    response_model=PublicationJobOut,
+    status_code=status.HTTP_202_ACCEPTED,
+    responses=_ERR,
+)
+def revoke(
+    product_id: ProductId,
+    body: RevokeRequest,
+    request: Request,
+    ctx: MemberContext = Depends(publisher),
+    db: Session = Depends(get_db),
+) -> PublicationJobOut:
+    """Queues a new version of the last published document with `status: REVOKED` (anchored like any update).
+    Earlier versions stay readable and verifiable. A revoked passport cannot be published again."""
+    job = publication.request_revoke(db, ctx.organization_id, product_id, ctx.user.id)
+    record(
+        db,
+        request,
+        "passport.revoke_requested",
+        "publication_job",
+        str(job.id),
+        ctx.user.id,
+        ctx.organization_id,
+        {"passportVersion": job.passport_version, "checksum": job.checksum, "reason": body.reason},
     )
     db.commit()
     out = _job_out(job)

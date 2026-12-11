@@ -16,6 +16,12 @@ class PublishRequest(CamelModel):
     expected_revision: int = Field(ge=1)
 
 
+class RevokeRequest(CamelModel):
+    reason: Annotated[str, Field(min_length=3, max_length=500), AfterValidator(_clean)] = Field(
+        description="Why the passport is revoked (kept in the audit log, not in the public payload)"
+    )
+
+
 class PublicationJobOut(CamelModel):
     id: uuid.UUID
     status: JobStatus

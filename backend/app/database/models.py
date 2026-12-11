@@ -34,6 +34,9 @@ LANGUAGES = ("en", "sq")
 JOB_STATUSES = ("QUEUED", "PROCESSING", "SUCCEEDED", "FAILED", "UNKNOWN")
 ACTIVE_JOB_STATUSES = ("QUEUED", "PROCESSING", "UNKNOWN")
 EVENT_TYPES = ("MANUFACTURED", "INSPECTED", "REPAIRED", "MAINTAINED", "RECYCLED")
+EVIDENCE_TYPES = ("CERTIFICATE", "TEST_REPORT", "DECLARATION", "MANUAL", "OTHER")
+EVIDENCE_VISIBILITY = ("PUBLIC", "PRIVATE")
+EVIDENCE_CONTENT_TYPES = ("application/pdf", "image/png", "image/jpeg")
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -214,6 +217,45 @@ class LifecycleEvent(UUIDPk, Base):
     actor: Mapped[str] = mapped_column(String(200), nullable=False)
     description_en: Mapped[str | None] = mapped_column(Text)
     description_sq: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    first_published_version: Mapped[int | None] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class EvidenceDocument(UUIDPk, Base):
+    """Supporting document (certificate, test report...) attached to a product draft.
+
+    The file itself is never anchored: only its SHA-256 and public metadata go into the passport payload
+    (`complianceEvidence`, PUBLIC documents only). Review status is always SELF_DECLARED in the PoC: uploading
+    a certificate never means it was checked with its issuer.
+    """
+
+    __tablename__ = "evidence_documents"
+    __table_args__ = (
+        CheckConstraint(_in("document_type", EVIDENCE_TYPES), name="document_type_valid"),
+        CheckConstraint(_in("visibility", EVIDENCE_VISIBILITY), name="visibility_valid"),
+        CheckConstraint(_in("content_type", EVIDENCE_CONTENT_TYPES), name="content_type_valid"),
+        CheckConstraint("sha256 ~ '^[0-9a-f]{64}$'", name="sha256_format"),
+        CheckConstraint("size_bytes > 0", name="size_positive"),
+        CheckConstraint("expiry_date IS NULL OR issue_date IS NULL OR expiry_date >= issue_date", name="dates_order"),
+        UniqueConstraint("product_id", "sha256", name="uq_evidence_documents_product_sha256"),
+        Index("ix_evidence_documents_product_id", "product_id"),
+    )
+
+    product_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("products.id", ondelete="CASCADE"), nullable=False)
+    organization_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id"), nullable=False)
+    document_type: Mapped[str] = mapped_column(String(16), nullable=False)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    issuer: Mapped[str] = mapped_column(String(200), nullable=False)
+    certificate_number: Mapped[str | None] = mapped_column(String(100))
+    issue_date: Mapped[date | None] = mapped_column(Date)
+    expiry_date: Mapped[date | None] = mapped_column(Date)
+    visibility: Mapped[str] = mapped_column(String(8), nullable=False, server_default="PUBLIC")
+    file_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    content_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    content: Mapped[bytes] = mapped_column(LargeBinary, nullable=False, deferred=True)
     created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     first_published_version: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)

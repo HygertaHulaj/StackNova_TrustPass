@@ -5,7 +5,8 @@ import { useI18n } from 'vue-i18n'
 import { useDates } from '@/features/dates'
 import { useRoute, useRouter } from 'vue-router'
 import VerificationCard from '@/components/VerificationCard.vue'
-import { countryName, pickText, type Localized } from '@/features/passport/display'
+import { countryName, pickText, shortHash, type Localized } from '@/features/passport/display'
+import { expiryState, sha256Hex, type PublicEvidence } from '@/features/passport/evidence'
 import { ApiError, publicApi, type Verification } from '@/services/api'
 
 const props = defineProps<{ publicId: string }>()
@@ -39,6 +40,18 @@ const yesNo = (v: unknown) => (v === true ? t('common.yes') : v === false ? t('c
 
 function showVersion(v: number): void {
   void router.replace({ query: v === p.value?.currentVersion ? {} : { version: String(v) } })
+}
+
+// Evidence: the file is not on the chain, its SHA-256 is. Anyone can hash a file locally and compare.
+const evidence = computed(() => (doc.value?.complianceEvidence ?? []) as PublicEvidence[])
+const fileChecks = ref<Record<string, 'match' | 'mismatch'>>({})
+watch(() => p.value?.passportVersion, () => (fileChecks.value = {}))
+async function checkFile(e: Event, expected: string): Promise<void> {
+  const input = e.target as HTMLInputElement
+  const f = input.files?.[0]
+  if (!f) return
+  fileChecks.value = { ...fileChecks.value, [expected]: (await sha256Hex(await f.arrayBuffer())) === expected ? 'match' : 'mismatch' }
+  input.value = ''
 }
 
 // Tamper demo: edit a copy in the browser, the server re-hashes it and compares with the chain. Nothing is stored.
@@ -109,6 +122,10 @@ async function checkCopy(): Promise<void> {
         <span v-if="p.status === 'REVOKED'" class="ml-2 rounded bg-danger/10 px-2 py-0.5 text-danger">{{ t('passport.revoked') }}</span>
       </p>
       <p v-if="text(doc.product.description)" class="mt-3">{{ text(doc.product.description) }}</p>
+      <div v-if="p.status === 'REVOKED'" class="mt-4 rounded-md border border-danger/30 bg-danger/10 p-3 text-danger" role="alert" data-testid="revoked-banner">
+        <p class="font-semibold">{{ t('revoke.publicTitle') }}</p>
+        <p class="mt-1 text-sm">{{ t('revoke.publicBody') }}</p>
+      </div>
     </header>
 
     <section aria-labelledby="verify-h" class="tp-card">
@@ -176,6 +193,38 @@ async function checkCopy(): Promise<void> {
         <div><dt class="text-sm text-muted">{{ t('passport.repair') }}</dt><dd class="whitespace-pre-line">{{ text(doc.circularity.repairInstructions) }}</dd></div>
         <div><dt class="text-sm text-muted">{{ t('passport.recycling') }}</dt><dd class="whitespace-pre-line">{{ text(doc.circularity.recyclingInstructions) }}</dd></div>
       </dl>
+    </section>
+
+    <section v-if="evidence.length" aria-labelledby="evd-h" class="tp-card">
+      <h2 id="evd-h" class="text-lg font-semibold text-brand-ink">{{ t('evidence.publicTitle') }}</h2>
+      <p class="mt-1 text-sm text-muted">{{ t('evidence.publicIntro') }}</p>
+      <ul class="mt-3 space-y-4">
+        <li v-for="d in evidence" :key="d.sha256" class="rounded-md border border-brand/10 p-3">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <p class="font-medium">{{ d.title }}</p>
+            <span v-if="expiryState(d.expiryDate) === 'expired'" class="rounded bg-danger/10 px-2 py-0.5 text-sm text-danger">✕ {{ t('evidence.expired') }}</span>
+            <span v-else-if="expiryState(d.expiryDate) === 'valid'" class="rounded bg-accent-strong/10 px-2 py-0.5 text-sm text-accent-strong">✓ {{ t('evidence.valid') }}</span>
+          </div>
+          <dl class="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+            <div><dt class="text-muted">{{ t('evidence.type') }}</dt><dd>{{ t(`evidence.types.${d.documentType}`) }}</dd></div>
+            <div><dt class="text-muted">{{ t('evidence.issuer') }}</dt><dd>{{ d.issuer }}</dd></div>
+            <div v-if="d.certificateNumber"><dt class="text-muted">{{ t('evidence.number') }}</dt><dd class="font-mono">{{ d.certificateNumber }}</dd></div>
+            <div v-if="d.issueDate || d.expiryDate"><dt class="text-muted">{{ t('evidence.validity') }}</dt>
+              <dd>{{ d.issueDate ? fd(d.issueDate, 'date') : '—' }} → {{ d.expiryDate ? fd(d.expiryDate, 'date') : '—' }}</dd></div>
+          </dl>
+          <p class="mt-2 text-xs text-warning">{{ t(`evidence.review.${d.reviewStatus}`) }}</p>
+          <p class="mt-1 break-all font-mono text-xs text-muted" :title="d.sha256">SHA-256 {{ shortHash(d.sha256) }}</p>
+          <div class="mt-2 flex flex-wrap items-center gap-3 text-sm">
+            <a :href="publicApi.evidenceUrl(p.publicId, d.sha256)" class="tp-link px-1">{{ t('evidence.download') }}</a>
+            <label class="tp-link inline-flex min-h-6 cursor-pointer items-center px-1">
+              {{ t('evidence.checkFile') }}
+              <input type="file" class="sr-only" @change="checkFile($event, d.sha256)" />
+            </label>
+            <span v-if="fileChecks[d.sha256] === 'match'" class="text-accent-strong" role="status">✓ {{ t('evidence.fileMatch') }}</span>
+            <span v-else-if="fileChecks[d.sha256] === 'mismatch'" class="text-danger" role="alert">✕ {{ t('evidence.fileMismatch') }}</span>
+          </div>
+        </li>
+      </ul>
     </section>
 
     <section v-if="doc.lifecycleEvents.length" aria-labelledby="life-h" class="tp-card">
