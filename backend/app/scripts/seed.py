@@ -18,12 +18,15 @@ DOMAIN = "demo-furniture.example"  # RFC 2606 reserved domain: cannot receive ma
 ORGS = [
     ("ORG-DEMO-01", "Demo Furniture Workshop (synthetic)"),
     ("ORG-DEMO-02", "Second Demo Manufacturer (synthetic)"),
+    # Clean organisation for the demo video; its products are created through the API by app.scripts.demo_showcase
+    ("ORG-DEMO-03", "Demo Woodworks Prishtina (synthetic)"),
 ]
 USERS = [  # email local part, full name, org identifier, role
     ("owner", "Demo Owner", "ORG-DEMO-01", "OWNER"),
     ("editor", "Demo Editor", "ORG-DEMO-01", "EDITOR"),
     ("viewer", "Demo Viewer", "ORG-DEMO-01", "VIEWER"),
     ("owner2", "Second Demo Owner", "ORG-DEMO-02", "OWNER"),
+    ("demo", "Demo Workshop Manager", "ORG-DEMO-03", "OWNER"),
 ]
 DEMO_SKU = "DEMO-CHAIR-001"
 
