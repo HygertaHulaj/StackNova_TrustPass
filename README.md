@@ -28,6 +28,16 @@ flowchart LR
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Stack: [docs/TECHNOLOGY_STACK.md](docs/TECHNOLOGY_STACK.md)
 
+## Run the whole PoC (integrated deployment)
+Prerequisites: Docker Desktop. Copy `.env.example` to `.env` and fill the `DEMO_*` values and `SEED_DEMO_PASSWORD`.
+
+```powershell
+docker compose up -d --build --wait                    # postgres, anvil, Registry, migrations, API, worker, nginx
+docker compose exec api python -m app.scripts.seed     # synthetic demo users and a draft product
+```
+
+Open http://localhost:8080 (phones: `http://<LAN-IP>:8080`, set `DEMO_PUBLIC_APP_URL`). Only port 8080 is published. Stop with `docker compose stop`; never `down -v`. Details: [docs/deployment/DEPLOYMENT.md](docs/deployment/DEPLOYMENT.md).
+
 ## Getting started (development)
 Prerequisites: Docker Desktop (running), Git, Python 3.12, Node.js 22+.
 
@@ -37,14 +47,19 @@ docker compose -f compose.dev.yaml up -d --wait        # Postgres, Anvil, Compel
 
 cd backend
 python -m venv .venv && .venv/Scripts/pip install -e ".[dev]"     # Linux/macOS: .venv/bin/...
+.venv/Scripts/python -m alembic upgrade head   # create/upgrade tables
+.venv/Scripts/python -m app.scripts.seed       # synthetic demo users + product (needs SEED_DEMO_PASSWORD in .env)
+docker compose -f ../compose.dev.yaml exec postgres createdb -U trustpass trustpass_test   # once, for DB tests
 .venv/Scripts/python -m uvicorn app.main:app --reload --port 8000
-.venv/Scripts/python -m pytest                 # unit tests (mocked Registry)
+.venv/Scripts/python -m app.workers.publication   # exactly ONE worker: the only Registry writer (second one refuses)
+.venv/Scripts/python -m pytest                 # unit tests (mocked Registry) + DB tests (trustpass_test)
 .venv/Scripts/python -m pytest -m compellio    # REAL Registry + chain integration tests
 .venv/Scripts/python -m app.scripts.export_openapi   # refresh contracts/openapi/openapi.json
 
 cd ../frontend
 npm ci && npm run gen:api && npm run dev       # http://localhost:5173 (proxies /api → :8000)
 npm run typecheck && npm test && npm run build
+npm run e2e                                    # Playwright against the REAL integrated stack (docker compose up first); uses installed Chrome
 ```
 
 | URL | What |
@@ -65,6 +80,7 @@ Stop with `docker compose -f compose.dev.yaml stop`. **Do not use `down -v`**: i
 | Scope and plan | [docs/MVP_SCOPE.md](docs/MVP_SCOPE.md), [docs/TASK_BOARD.md](docs/TASK_BOARD.md), [docs/RISK_REGISTER.md](docs/RISK_REGISTER.md) |
 | Decisions | [docs/DECISION_LOG.md](docs/DECISION_LOG.md) |
 | Collaboration | [CONTRIBUTING.md](CONTRIBUTING.md), [docs/collaboration/](docs/collaboration/) |
+| Deployment | [docs/deployment/DEPLOYMENT.md](docs/deployment/DEPLOYMENT.md) |
 | Status and handover | [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md), [docs/HANDOVER.md](docs/HANDOVER.md) |
 
 ## Known limitations (by design)

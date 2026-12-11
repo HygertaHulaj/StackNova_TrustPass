@@ -14,7 +14,7 @@ Modular monolith. Vue 3 SPA → (nginx) → FastAPI API + publication worker →
 
 ## Facts you must not get wrong (sources: COMPELLIO_RESEARCH.md; confirm against Phase 1 results)
 - Send **RFC 8785 (JCS) canonical bytes** as the Registry request body. The Registry hashes the raw body.
-- On-chain index = API version − 1 (`getChecksum(uint256) returns bytes32`, DCAPv2 ABI, **not** the old DCAPToken ABI).
+- On-chain versions start at 0, but **never derive the index from the API version**: after a silent chain failure they drift (KI-07). Store `onchain_index` per version from the anchoring protocol (ADR-003) and read `getChecksum(uint256) returns bytes32` (DCAPv2 ABI, **not** the old DCAPToken ABI).
 - Verify on-chain after every write. The Registry can return 201 even when the on-chain push failed.
 - Never call the Registry in parallel. Never automatically retry an ambiguous write (job status UNKNOWN).
 - TAR IDs and contract addresses are per-environment data. Never hardcode them.
@@ -43,7 +43,7 @@ Argon2id. HttpOnly SameSite=Strict JWT cookie. Every private query is scoped by 
 Update docs/PROJECT_STATUS.md, docs/TASK_BOARD.md, a per-session handover in docs/handovers/<dev>/, and the relevant technical docs at the end of every task. Docs describe **what exists**. Planned work is labelled as planned.
 
 ## Commands
-To be added in Phase 1 (compose up, migrations, seed, tests). See README.md.
+Integrated deployment: `docker compose up -d --build --wait` (compose.yaml, docs/deployment/DEPLOYMENT.md). Development, see README.md "Getting started": compose.dev up, `alembic upgrade head`, `python -m app.scripts.seed`, pytest (needs the `trustpass_test` DB), `pytest -m compellio` (real stack), the worker `python -m app.workers.publication`, `npm run gen:api`, vitest, `npm run e2e` (Playwright against the integrated stack).
 
 ## Prohibited
 Inventing requirements, endpoints, ABI signatures or test results. Mock blockchain on the demo path. Mainnet. Reusing the public Anvil key on a live network. `docker compose down -v` on a working environment without approval. Claims of EU certification or physical authenticity. Invented partnerships or manufacturer data. BCBCTI, STIX, TAXII, tokens, NFTs, or custom contracts.

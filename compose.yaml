@@ -1,0 +1,131 @@
+# TrustPass INTEGRATED deployment (PoC / demo): one command starts every service.
+#   docker compose up -d --build        (see docs/deployment/DEPLOYMENT.md)
+#
+# Isolated from the development stack (compose.dev.yaml, project "trustpass-dev"): separate project name,
+# networks, volumes and chain. Demo TARs therefore exist only here (ADR-010).
+#
+# Only `web` (nginx) publishes a port. PostgreSQL, the Registry (no authentication, holds the signing key),
+# the Anvil RPC and the API are reachable only on the internal Docker network.
+# Stop with `docker compose stop` or `docker compose down` (both keep volumes). Never `down -v` without approval.
+name: trustpass-demo
+
+x-backend-env: &backend-env
+  APP_ENV: demo
+  DATABASE_URL: postgresql+psycopg://trustpass:${DEMO_POSTGRES_PASSWORD:?set DEMO_POSTGRES_PASSWORD in .env}@postgres:5432/trustpass
+  JWT_SECRET: ${DEMO_JWT_SECRET:?set DEMO_JWT_SECRET (>= 32 chars) in .env}
+  SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
+  PUBLIC_APP_URL: ${DEMO_PUBLIC_APP_URL:-http://localhost:8080}
+  # The browser Origin must be listed for POST/PUT/DELETE (origin_guard).
+  ALLOWED_ORIGINS: ${DEMO_PUBLIC_APP_URL:-http://localhost:8080},http://localhost:${DEMO_HTTP_PORT:-8080},http://127.0.0.1:${DEMO_HTTP_PORT:-8080}
+  # Plain HTTP on the LAN: browsers drop Secure cookies on http:// (except localhost). Set true behind HTTPS.
+  COOKIE_SECURE: ${DEMO_COOKIE_SECURE:-false}
+  REGISTRY_URL: http://registry-api:8080
+  REGISTRY_TIMEOUT_SECONDS: "120"
+  BLOCKCHAIN_RPC_URL: http://ethereum:8545
+  BLOCKCHAIN_CHAIN_ID: "31337"
+
+services:
+  postgres:
+    image: postgres:17.12-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: trustpass
+      POSTGRES_USER: trustpass
+      POSTGRES_PASSWORD: ${DEMO_POSTGRES_PASSWORD:?set DEMO_POSTGRES_PASSWORD in .env}
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trustpass -d trustpass"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ethereum:
+    # Same pinned image and flags as compose.dev.yaml / upstream DCAP.Web, plus --state-interval so a hard
+    # kill loses at most ~10 s of chain state (anvil otherwise writes --state only on graceful exit).
+    image: ghcr.io/foundry-rs/foundry:stable@sha256:043752653d5be351c71709091b3db97c4421c907eb40ea294195e7f532aadf46
+    restart: unless-stopped
+    entrypoint: ["anvil"]
+    command: ["--host", "0.0.0.0", "--chain-id", "31337", "--state", "/state/anvil.json",
+              "--preserve-historical-states", "--state-interval", "10"]
+    stop_grace_period: 30s
+    user: root
+    volumes: [anvil-state:/state]
+    networks: [chain]
+    healthcheck:
+      test: ["CMD", "cast", "chain-id", "--rpc-url", "http://localhost:8545"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  registry-api:
+    # dcap-web v0.0.9, digest tested in Phase 1. The image has no curl/wget, so it has no healthcheck;
+    # the API's /api/v1/health/ready probes it for real.
+    image: ghcr.io/compellio/dcap-web:v0.0.9@sha256:669f9feea1c933cd965dba083539199bd2d40cd6667c8153e91dce1445d3b2fc
+    restart: unless-stopped
+    depends_on:
+      ethereum: {condition: service_healthy}
+    environment:
+      # Unset DEMO_DCAP_PRIVATE_KEY = Anvil account #0, a PUBLICLY KNOWN key: LOCAL CHAIN ONLY.
+      DCAP__PrivateKey: ${DEMO_DCAP_PRIVATE_KEY:-0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80}
+      DCAP__BlockchainUrl: http://ethereum:8545/
+      DCAP__BlockchainId: "31337"
+      DCAP__UriPrefix: http://registry-api:8080/api/v1/TAR/
+    volumes: [registry-data:/data]
+    networks: [chain, backend]
+
+  migrate:
+    # One-shot: applies Alembic migrations, then exits. api and worker start only after it succeeds.
+    build: {context: ., dockerfile: backend/Dockerfile}
+    image: trustpass-backend:demo
+    command: ["alembic", "upgrade", "head"]
+    environment: *backend-env
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [backend]
+    restart: "no"
+
+  api:
+    image: trustpass-backend:demo
+    restart: unless-stopped
+    environment: *backend-env
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      registry-api: {condition: service_started}
+    networks: [backend, chain]
+
+  worker:
+    # The ONLY Registry writer (ADR-006). Exactly one replica: a second one exits (advisory lock).
+    # Never point a host-run development worker at this database.
+    image: trustpass-backend:demo
+    restart: unless-stopped
+    command: ["python", "-m", "app.workers.publication"]
+    environment: *backend-env
+    stop_grace_period: 150s   # lets an in-flight Registry write (up to the 120 s timeout) finish
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      registry-api: {condition: service_started}
+      ethereum: {condition: service_healthy}
+    networks: [backend, chain]
+
+  web:
+    build: {context: ., dockerfile: frontend/Dockerfile}
+    image: trustpass-web:demo
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+    # The only published port. 0.0.0.0 so a phone on the same Wi-Fi can open QR links; use
+    # DEMO_HTTP_BIND=127.0.0.1 to keep it on this machine.
+    ports: ["${DEMO_HTTP_BIND:-0.0.0.0}:${DEMO_HTTP_PORT:-8080}:80"]
+    networks: [backend]
+
+networks:
+  backend:   # nginx, API, worker, PostgreSQL, Registry
+  chain:     # Registry, Anvil, API/worker (read-only RPC)
+
+volumes:
+  postgres-data:
+  anvil-state:
+  registry-data:

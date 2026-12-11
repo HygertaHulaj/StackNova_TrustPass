@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Playwright (T-B05)
+playwright/.state.json
+playwright-report/
+test-results/

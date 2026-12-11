@@ -17,6 +17,10 @@ export const i18n = createI18n({
   locale: initialLocale(),
   fallbackLocale: 'en',
   messages: { en, sq },
+  datetimeFormats: {
+    en: { short: { dateStyle: 'medium', timeStyle: 'short' }, date: { dateStyle: 'long', timeZone: 'UTC' } },
+    sq: { short: { dateStyle: 'medium', timeStyle: 'short' }, date: { dateStyle: 'long', timeZone: 'UTC' } },
+  },
 })
 
 export function setLocale(locale: Locale): void {
