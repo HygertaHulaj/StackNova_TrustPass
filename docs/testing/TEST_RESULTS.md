@@ -39,4 +39,9 @@ Status values: NOT_RUN, PASS, FAIL, BLOCKED, NOT_APPLICABLE. All results below a
 | Screen reader, OS reduced motion, 200 % zoom, Safari/WebKit | — | — | NOT_RUN (manual) |
 | Mobile and QR | — | — | NOT_RUN (T-B03/T-B05) |
 
+| Evidence + revocation (2026-12-10, branch `feature/evidence-and-revocation`) | `pytest`; ruff, format, mypy; `npm run typecheck`, `npm test`, `npm run build` | real PostgreSQL 16 (test DB) + in-memory Registry/chain fakes | **PASS**: 94 passed (+5: upload/type sniffing/limits, roles + tenant 404, anchored evidence + public download + PRIVATE hidden, unpublished evidence not public, revocation v2 with v1 still VERIFIED and re-publish blocked); linters clean; 32 frontend passed (+3); build OK |
+| Evidence + revocation UI smoke (2026-12-10) | scripted Chrome: attach PDF → publish → public page at 390 px → "check a file" MATCH and MISMATCH → download 200 → revoke → revoked banner + v2 VERIFIED → home ID lookup (invalid + lowercase valid) | Vite dev + uvicorn + **fake** Registry/chain worker | **PASS** (not the real chain) |
+| Sidebar workspace pages (2026-12-10) | `pytest` (+4 in `test_workspace.py`); `npm run typecheck`, `npm test`, `npm run build`; scripted Chrome screenshots of the 5 pages | real PostgreSQL + fakes | **PASS**: 98 backend, 33 frontend; pages render with real API data |
+| Evidence + revocation on the REAL stack | `pytest -m compellio`, Playwright E2E, deployment acceptance | compose.dev / compose.yaml | **NOT_RUN** (needs Docker on a developer machine) |
+
 **Mocked vs real:** unit tests use in-memory fakes (`backend/tests/unit/fakes.py`) that model the observed Registry behaviour, including KI-02. Tests marked `compellio` talk only to the real Registry and chain.

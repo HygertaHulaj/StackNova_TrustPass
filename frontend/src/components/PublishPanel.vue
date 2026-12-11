@@ -41,12 +41,14 @@ watch(
       void queryClient.invalidateQueries({ queryKey: ['products'] })
       // events now carry the version they were first published in ("not published yet" → "in version n")
       void queryClient.invalidateQueries({ queryKey: ['events', props.productId] })
+      void queryClient.invalidateQueries({ queryKey: ['evidence', props.productId] })
     }
   },
 )
 
 const blockedReason = computed(() => {
   if (!auth.canPublish) return 'publish.blocked.role'
+  if (s.value?.passport?.status === 'REVOKED') return 'publish.blocked.revoked'
   if (props.archived) return 'publish.blocked.archived'
   if (props.hasUnsavedChanges) return 'publish.blocked.unsaved'
   if (!props.ready) return 'publish.blocked.notReady'
@@ -57,7 +59,7 @@ const blockedReason = computed(() => {
 
 function errorKey(e: unknown): string {
   const code = e instanceof ApiError ? e.problem.code : undefined
-  const known = ['publication_in_progress', 'no_changes', 'not_ready', 'revision_conflict', 'reconcile_unavailable']
+  const known = ['publication_in_progress', 'no_changes', 'not_ready', 'revision_conflict', 'reconcile_unavailable', 'passport_revoked', 'not_published']
   return code && known.includes(code) ? `publish.errors.${code}` : 'publish.errors.generic'
 }
 
@@ -67,6 +69,27 @@ async function publish(): Promise<void> {
   error.value = null
   try {
     await api.publish(props.productId, props.draftRevision)
+  } catch (e) {
+    error.value = errorKey(e)
+  } finally {
+    busy.value = false
+    await state.refetch()
+  }
+}
+
+const revoked = computed(() => s.value?.passport?.status === 'REVOKED')
+const canRevoke = computed(() => auth.canPublish && !!s.value?.passport?.currentVersion && !revoked.value && !active.value)
+const revokeOpen = ref(false)
+const revokeReason = ref('')
+
+async function revoke(): Promise<void> {
+  if (!window.confirm(t('revoke.confirm', { n: nextVersion.value }))) return
+  busy.value = true
+  error.value = null
+  try {
+    await api.revoke(props.productId, revokeReason.value)
+    revokeOpen.value = false
+    revokeReason.value = ''
   } catch (e) {
     error.value = errorKey(e)
   } finally {
@@ -111,6 +134,9 @@ async function reconcile(): Promise<void> {
         <p v-else-if="last?.status === 'FAILED'" class="mt-3 rounded-md bg-danger/10 p-3 text-sm text-danger" role="alert">
           {{ t('publish.failed', { n: last.passportVersion }) }}
           <span class="block">{{ $te(`publish.codes.${last.errorCode}`) ? t(`publish.codes.${last.errorCode}`) : last.errorCode }}</span>
+        </p>
+        <p v-else-if="revoked" class="mt-3 rounded-md bg-danger/10 p-3 text-sm text-danger" role="status" data-testid="revoked-status">
+          {{ t('revoke.done', { n: s.passport?.currentVersion }) }}
         </p>
         <p v-else-if="last?.status === 'SUCCEEDED'" class="mt-3 rounded-md bg-accent-strong/10 p-3 text-sm text-accent-strong" role="status">
           ✓ {{ t('publish.succeeded', { n: last.passportVersion }) }}
@@ -160,6 +186,19 @@ async function reconcile(): Promise<void> {
           </table>
           </div>
           <p class="mt-2 break-all font-mono text-xs text-muted">TAR: {{ s.passport.tarId }}</p>
+          <div v-if="canRevoke" class="mt-4 border-t border-brand/10 pt-3">
+            <button type="button" class="tp-btn-danger" :aria-expanded="revokeOpen" aria-controls="revoke-box" @click="revokeOpen = !revokeOpen">
+              {{ t('revoke.button') }}
+            </button>
+            <form v-show="revokeOpen" id="revoke-box" class="mt-3 space-y-2" @submit.prevent="revoke">
+              <label for="revoke-reason" class="tp-label">{{ t('revoke.reason') }}</label>
+              <input id="revoke-reason" v-model="revokeReason" class="tp-input" minlength="3" maxlength="500" required />
+              <p class="tp-hint">{{ t('revoke.explain') }}</p>
+              <button type="submit" class="tp-btn-danger" :disabled="busy || revokeReason.trim().length < 3">
+                {{ t('revoke.submit', { n: nextVersion }) }}
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     </template>

@@ -41,6 +41,108 @@
         "title": "AnchorInfo",
         "type": "object"
       },
+      "AuditEntry": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "actorEmail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actoremail"
+          },
+          "actorName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actorname"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": true,
+            "title": "Details",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "resourceId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resourceid"
+          },
+          "resourceType": {
+            "title": "Resourcetype",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "action",
+          "resourceType",
+          "resourceId",
+          "actorName",
+          "actorEmail",
+          "details"
+        ],
+        "title": "AuditEntry",
+        "type": "object"
+      },
+      "AuditPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEntry"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "pageSize": {
+            "title": "Pagesize",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ],
+        "title": "AuditPage",
+        "type": "object"
+      },
       "DashboardSummary": {
         "properties": {
           "archivedProducts": {
@@ -90,6 +192,371 @@
           "detail"
         ],
         "title": "Dependency",
+        "type": "object"
+      },
+      "EvidenceIn": {
+        "properties": {
+          "certificateNumber": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certificatenumber"
+          },
+          "contentBase64": {
+            "description": "The file, base64-encoded. PDF, PNG or JPEG; at most 4 MiB. The type is read from the content.",
+            "maxLength": 5592413,
+            "title": "Contentbase64",
+            "type": "string"
+          },
+          "documentType": {
+            "enum": [
+              "CERTIFICATE",
+              "TEST_REPORT",
+              "DECLARATION",
+              "MANUAL",
+              "OTHER"
+            ],
+            "title": "Documenttype",
+            "type": "string"
+          },
+          "expectedRevision": {
+            "minimum": 1.0,
+            "title": "Expectedrevision",
+            "type": "integer"
+          },
+          "expiryDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expirydate"
+          },
+          "fileName": {
+            "maxLength": 200,
+            "title": "Filename",
+            "type": "string"
+          },
+          "issueDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuedate"
+          },
+          "issuer": {
+            "maxLength": 200,
+            "title": "Issuer",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          },
+          "visibility": {
+            "default": "PUBLIC",
+            "enum": [
+              "PUBLIC",
+              "PRIVATE"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expectedRevision",
+          "documentType",
+          "title",
+          "issuer",
+          "fileName",
+          "contentBase64"
+        ],
+        "title": "EvidenceIn",
+        "type": "object"
+      },
+      "EvidenceOut": {
+        "properties": {
+          "certificateNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certificatenumber"
+          },
+          "contentType": {
+            "title": "Contenttype",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "documentType": {
+            "enum": [
+              "CERTIFICATE",
+              "TEST_REPORT",
+              "DECLARATION",
+              "MANUAL",
+              "OTHER"
+            ],
+            "title": "Documenttype",
+            "type": "string"
+          },
+          "expiryDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expirydate"
+          },
+          "fileName": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "firstPublishedVersion": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firstpublishedversion"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issueDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuedate"
+          },
+          "issuer": {
+            "title": "Issuer",
+            "type": "string"
+          },
+          "reviewStatus": {
+            "const": "SELF_DECLARED",
+            "default": "SELF_DECLARED",
+            "description": "Uploading never means the document was checked with its issuer",
+            "title": "Reviewstatus",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "sizeBytes": {
+            "title": "Sizebytes",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "visibility": {
+            "enum": [
+              "PUBLIC",
+              "PRIVATE"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "documentType",
+          "title",
+          "issuer",
+          "certificateNumber",
+          "issueDate",
+          "expiryDate",
+          "visibility",
+          "fileName",
+          "contentType",
+          "sizeBytes",
+          "sha256",
+          "firstPublishedVersion",
+          "createdAt"
+        ],
+        "title": "EvidenceOut",
+        "type": "object"
+      },
+      "EvidenceOverviewItem": {
+        "properties": {
+          "certificateNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Certificatenumber"
+          },
+          "contentType": {
+            "title": "Contenttype",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "documentType": {
+            "enum": [
+              "CERTIFICATE",
+              "TEST_REPORT",
+              "DECLARATION",
+              "MANUAL",
+              "OTHER"
+            ],
+            "title": "Documenttype",
+            "type": "string"
+          },
+          "expiryDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expirydate"
+          },
+          "firstPublishedVersion": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firstpublishedversion"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issueDate": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuedate"
+          },
+          "issuer": {
+            "title": "Issuer",
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "title": "Productid",
+            "type": "string"
+          },
+          "productName": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Productname",
+            "type": "object"
+          },
+          "reviewStatus": {
+            "const": "SELF_DECLARED",
+            "default": "SELF_DECLARED",
+            "title": "Reviewstatus",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          },
+          "sizeBytes": {
+            "title": "Sizebytes",
+            "type": "integer"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "visibility": {
+            "enum": [
+              "PUBLIC",
+              "PRIVATE"
+            ],
+            "title": "Visibility",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "sku",
+          "productName",
+          "documentType",
+          "title",
+          "issuer",
+          "certificateNumber",
+          "issueDate",
+          "expiryDate",
+          "visibility",
+          "contentType",
+          "sizeBytes",
+          "sha256",
+          "firstPublishedVersion",
+          "createdAt"
+        ],
+        "title": "EvidenceOverviewItem",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -459,6 +926,40 @@
         "title": "MeOut",
         "type": "object"
       },
+      "MemberOut": {
+        "properties": {
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "fullName": {
+            "title": "Fullname",
+            "type": "string"
+          },
+          "joinedAt": {
+            "format": "date-time",
+            "title": "Joinedat",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fullName",
+          "email",
+          "role",
+          "status",
+          "joinedAt"
+        ],
+        "title": "MemberOut",
+        "type": "object"
+      },
       "MembershipOut": {
         "properties": {
           "organizationId": {
@@ -486,6 +987,99 @@
           "role"
         ],
         "title": "MembershipOut",
+        "type": "object"
+      },
+      "OrganizationOut": {
+        "properties": {
+          "contactEmail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contactemail"
+          },
+          "countryCode": {
+            "title": "Countrycode",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "title": "Createdat",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/MemberOut"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "organizationType": {
+            "title": "Organizationtype",
+            "type": "string"
+          },
+          "publicIdentifier": {
+            "title": "Publicidentifier",
+            "type": "string"
+          },
+          "registrationNumber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Registrationnumber"
+          },
+          "verificationStatus": {
+            "enum": [
+              "UNVERIFIED",
+              "VERIFIED"
+            ],
+            "title": "Verificationstatus",
+            "type": "string"
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website"
+          }
+        },
+        "required": [
+          "id",
+          "publicIdentifier",
+          "name",
+          "organizationType",
+          "countryCode",
+          "registrationNumber",
+          "website",
+          "contactEmail",
+          "verificationStatus",
+          "createdAt",
+          "members"
+        ],
+        "title": "OrganizationOut",
         "type": "object"
       },
       "PassportInfo": {
@@ -537,6 +1131,79 @@
           "publicUrl"
         ],
         "title": "PassportInfo",
+        "type": "object"
+      },
+      "PassportListItem": {
+        "properties": {
+          "currentVersion": {
+            "title": "Currentversion",
+            "type": "integer"
+          },
+          "evidenceCount": {
+            "title": "Evidencecount",
+            "type": "integer"
+          },
+          "firstPublishedAt": {
+            "format": "date-time",
+            "title": "Firstpublishedat",
+            "type": "string"
+          },
+          "lastPublishedAt": {
+            "format": "date-time",
+            "title": "Lastpublishedat",
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "title": "Productid",
+            "type": "string"
+          },
+          "productName": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Productname",
+            "type": "object"
+          },
+          "publicId": {
+            "title": "Publicid",
+            "type": "string"
+          },
+          "publicUrl": {
+            "title": "Publicurl",
+            "type": "string"
+          },
+          "sku": {
+            "title": "Sku",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "REVOKED"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tarId": {
+            "title": "Tarid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "publicId",
+          "status",
+          "currentVersion",
+          "productId",
+          "sku",
+          "productName",
+          "firstPublishedAt",
+          "lastPublishedAt",
+          "tarId",
+          "publicUrl",
+          "evidenceCount"
+        ],
+        "title": "PassportListItem",
         "type": "object"
       },
       "ProductCreate": {
@@ -1654,6 +2321,22 @@
         "title": "Ready",
         "type": "object"
       },
+      "RevokeRequest": {
+        "properties": {
+          "reason": {
+            "description": "Why the passport is revoked (kept in the audit log, not in the public payload)",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "RevokeRequest",
+        "type": "object"
+      },
       "TranslationIn": {
         "properties": {
           "careInstructions": {
@@ -2111,6 +2794,86 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/audit-log": {
+      "get": {
+        "description": "The organisation's audit trail, newest first. Owners only. Read-only: there is no API to change it.",
+        "operationId": "audit_log_api_v1_audit_log_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Pagesize",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Audit Log",
+        "tags": [
+          "workspace"
+        ]
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "login_api_v1_auth_login_post",
@@ -2252,6 +3015,67 @@
         ]
       }
     },
+    "/api/v1/evidence": {
+      "get": {
+        "description": "All documents of the organisation, soonest expiry first (documents without expiry last).",
+        "operationId": "evidence_overview_api_v1_evidence_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EvidenceOverviewItem"
+                  },
+                  "title": "Response Evidence Overview Api V1 Evidence Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Evidence Overview",
+        "tags": [
+          "workspace"
+        ]
+      }
+    },
     "/api/v1/health/live": {
       "get": {
         "operationId": "live_api_v1_health_live_get",
@@ -2301,6 +3125,143 @@
         "summary": "Ready",
         "tags": [
           "operations"
+        ]
+      }
+    },
+    "/api/v1/organization": {
+      "get": {
+        "operationId": "organization_api_v1_organization_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrganizationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Organization",
+        "tags": [
+          "workspace"
+        ]
+      }
+    },
+    "/api/v1/passports": {
+      "get": {
+        "description": "Published passports only (a passport row without a confirmed version is not a passport yet).",
+        "operationId": "list_passports_api_v1_passports_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ACTIVE",
+                    "REVOKED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PassportListItem"
+                  },
+                  "title": "Response List Passports Api V1 Passports Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "List Passports",
+        "tags": [
+          "workspace"
         ]
       }
     },
@@ -2683,6 +3644,308 @@
         "summary": "Update Product",
         "tags": [
           "products"
+        ]
+      }
+    },
+    "/api/v1/products/{product_id}/evidence": {
+      "get": {
+        "operationId": "list_evidence_api_v1_products__product_id__evidence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EvidenceOut"
+                  },
+                  "title": "Response List Evidence Api V1 Products  Product Id  Evidence Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "413": {
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "List Evidence",
+        "tags": [
+          "evidence"
+        ]
+      },
+      "post": {
+        "description": "Attaches a document to the draft (bumps draftRevision). PUBLIC documents enter the next published version\nas metadata + SHA-256; the file is served publicly only once a published version references that hash.",
+        "operationId": "add_evidence_api_v1_products__product_id__evidence_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvidenceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "413": {
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Add Evidence",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
+    "/api/v1/products/{product_id}/evidence/{evidence_id}": {
+      "delete": {
+        "description": "Only documents that were never published can be removed: an anchored hash must stay downloadable.",
+        "operationId": "delete_evidence_api_v1_products__product_id__evidence__evidence_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "expectedRevision",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Expectedrevision",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "413": {
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Delete Evidence",
+        "tags": [
+          "evidence"
+        ]
+      }
+    },
+    "/api/v1/products/{product_id}/evidence/{evidence_id}/file": {
+      "get": {
+        "operationId": "download_evidence_api_v1_products__product_id__evidence__evidence_id__file_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "413": {
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Download Evidence",
+        "tags": [
+          "evidence"
         ]
       }
     },
@@ -3193,6 +4456,82 @@
         ]
       }
     },
+    "/api/v1/products/{product_id}/revoke": {
+      "post": {
+        "description": "Queues a new version of the last published document with `status: REVOKED` (anchored like any update).\nEarlier versions stay readable and verifiable. A revoked passport cannot be published again.",
+        "operationId": "revoke_api_v1_products__product_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Product Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-organization-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Organization-Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevokeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicationJobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Unprocessable Entity"
+          }
+        },
+        "summary": "Revoke",
+        "tags": [
+          "publication"
+        ]
+      }
+    },
     "/api/v1/products/{product_id}/translations/{language}": {
       "put": {
         "operationId": "put_translation_api_v1_products__product_id__translations__language__put",
@@ -3340,6 +4679,55 @@
           }
         },
         "summary": "Get Passport",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/v1/public/passports/{public_id}/evidence/{sha256}": {
+      "get": {
+        "description": "A supporting document, served only if a published version of this passport lists its SHA-256.\nAnyone can hash the download and compare it with the anchored `complianceEvidence[].sha256`.",
+        "operationId": "evidence_file_api_v1_public_passports__public_id__evidence__sha256__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "title": "Public Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "sha256",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Sha256",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Evidence File",
         "tags": [
           "public"
         ]

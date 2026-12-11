@@ -14,15 +14,17 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.database.session import get_db
 from app.main import app
 from app.modules.auth.router import throttle
+from app.modules.passports.clients import get_chain, get_registry
 from app.scripts.seed import seed
+from tests.unit.fakes import FakeChain, FakeRegistry
 
 TEST_URL = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+psycopg://trustpass:trustpass_dev_only@127.0.0.1:5432/trustpass_test"
 )
 PASSWORD = "test-only-password-42"  # noqa: S105  # synthetic test value, test DB only
 TABLES = (
-    "passport_versions, publication_jobs, passports, lifecycle_events, audit_logs, product_translations, "
-    "product_materials, products, memberships, users, organizations"
+    "evidence_documents, passport_versions, publication_jobs, passports, lifecycle_events, audit_logs, "
+    "product_translations, product_materials, products, memberships, users, organizations"
 )
 
 
@@ -95,3 +97,15 @@ def viewer(sm: sessionmaker[Session]) -> TestClient:
 @pytest.fixture()
 def owner2(sm: sessionmaker[Session]) -> TestClient:
     return login(TestClient(app), "owner2")
+
+
+@pytest.fixture()
+def fakes(sm: sessionmaker[Session]) -> Iterator[tuple[FakeRegistry, FakeChain]]:
+    """In-memory Registry + chain (tests/unit/fakes.py) wired into the API."""
+    chain = FakeChain()
+    registry = FakeRegistry(chain)
+    app.dependency_overrides[get_chain] = lambda: chain
+    app.dependency_overrides[get_registry] = lambda: registry
+    yield registry, chain
+    app.dependency_overrides.pop(get_chain, None)
+    app.dependency_overrides.pop(get_registry, None)

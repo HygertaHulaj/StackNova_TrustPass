@@ -8,7 +8,12 @@
     "products": "Products",
     "login": "Sign in",
     "logout": "Sign out",
-    "skipToContent": "Skip to content"
+    "skipToContent": "Skip to content",
+    "passports": "Passports",
+    "certificates": "Certificates",
+    "qrCodes": "QR codes",
+    "activity": "Activity",
+    "organization": "Organisation"
   },
   "language": {
     "label": "Language",
@@ -24,7 +29,11 @@
       "registry": "Compellio Registry"
     },
     "depOk": "available",
-    "depDown": "not available"
+    "depDown": "not available",
+    "lookup": "Open a passport by its ID",
+    "lookupButton": "Open",
+    "lookupHelp": "The ID is printed under the QR code, for example TP-7Q2M9X4K1D. You can also paste the passport link.",
+    "lookupInvalid": "This is not a valid passport ID (TP- followed by 10 characters)."
   },
   "status": {
     "checking": "Checking services…",
@@ -269,7 +278,8 @@
     "publishedBadge": "Published: version {n}",
     "unpublishedChanges": "has unpublished changes",
     "neverPublished": "Not published yet",
-    "publishing": "Publishing…"
+    "publishing": "Publishing…",
+    "revokedBadge": "Revoked in version {n}"
   },
   "publish": {
     "title": "Publish passport",
@@ -283,7 +293,8 @@
       "unsaved": "Save your changes first.",
       "notReady": "Complete the missing items above first.",
       "active": "A publication is in progress.",
-      "noChanges": "No changes since the last published version."
+      "noChanges": "No changes since the last published version.",
+      "revoked": "This passport was revoked and cannot be published again."
     },
     "job": {
       "QUEUED": "Version {n} is queued…",
@@ -311,7 +322,9 @@
       "not_ready": "The product is not ready to publish.",
       "revision_conflict": "The product changed meanwhile. Reload and try again.",
       "reconcile_unavailable": "The registry or blockchain is not reachable right now. Try again later.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "passport_revoked": "This passport was revoked.",
+      "not_published": "Only a published passport can be revoked."
     },
     "qrAlt": "QR code for passport {id}",
     "openPublic": "Open the public passport",
@@ -401,5 +414,143 @@
     "invalidJson": "This is not valid JSON.",
     "failed": "The check could not be run.",
     "note": "The check runs on the server: it computes SHA-256 over the RFC 8785 canonical form of your copy and reads the anchored fingerprint from the blockchain."
+  },
+  "revoke": {
+    "button": "Revoke passport",
+    "reason": "Reason (kept in the audit log, not shown publicly)",
+    "explain": "Revoking publishes a new version with the status \"revoked\" through the Compellio Registry. Unpublished draft changes are not included. Earlier versions stay readable and verifiable. This cannot be undone.",
+    "submit": "Revoke (publish version {n})",
+    "confirm": "Revoke this passport? Version {n} with the status \"revoked\" will be anchored on the blockchain. It cannot be undone.",
+    "done": "This passport is revoked (version {n}). It cannot be published again.",
+    "publicTitle": "This passport was revoked by the manufacturer",
+    "publicBody": "The manufacturer no longer stands behind this passport. Its history stays visible and each version can still be verified: revocation changes the status, not the integrity of earlier records."
+  },
+  "evidence": {
+    "title": "Certificates and evidence",
+    "help": "Attach certificates, test reports or declarations (PDF, PNG or JPEG, max. 4 MB). Public documents enter the next published version as metadata and a SHA-256 fingerprint; the file itself is not written to the blockchain.",
+    "none": "No documents yet.",
+    "type": "Document type",
+    "docTitle": "Title",
+    "issuer": "Issuer",
+    "number": "Certificate number",
+    "issueDate": "Issue date",
+    "expiryDate": "Expiry date",
+    "validity": "Validity",
+    "visibilityLabel": "Visibility",
+    "visibilityHelp": "Private documents stay inside your organisation and never enter the public passport.",
+    "visibility": {
+      "PUBLIC": "Public",
+      "PRIVATE": "Private"
+    },
+    "file": "File",
+    "fileHelp": "PDF, PNG or JPEG, at most 4 MB.",
+    "add": "Attach document",
+    "download": "Download",
+    "confirmDelete": "Remove this document from the draft?",
+    "neverPublic": "Private",
+    "expired": "Expired",
+    "valid": "Valid",
+    "selfDeclared": "Documents are declared by the manufacturer. TrustPass does not check them with the issuer.",
+    "types": {
+      "CERTIFICATE": "Certificate",
+      "TEST_REPORT": "Test report",
+      "DECLARATION": "Declaration",
+      "MANUAL": "Manual",
+      "OTHER": "Other"
+    },
+    "review": {
+      "SELF_DECLARED": "Declared by the manufacturer, not checked with the issuer.",
+      "REVIEWED_BY_PLATFORM": "Reviewed by the platform (not confirmed with the issuer)."
+    },
+    "publicTitle": "Certificates and evidence",
+    "publicIntro": "Each document's SHA-256 fingerprint is part of the record anchored on the blockchain. Download a document, or check a copy you already have: it is hashed in your browser and compared with the anchored fingerprint.",
+    "checkFile": "Check a file",
+    "fileMatch": "This file is exactly the anchored document.",
+    "fileMismatch": "This file differs from the anchored document.",
+    "errors": {
+      "evidence_duplicate": "This file is already attached.",
+      "evidence_too_large": "The file is larger than 4 MB.",
+      "evidence_unsupported_type": "Only PDF, PNG and JPEG files are accepted.",
+      "evidence_invalid_file": "The file could not be read.",
+      "evidence_published": "Published documents cannot be removed.",
+      "invalid": "Check the fields: title and issuer are required, and the expiry date cannot be before the issue date."
+    }
+  },
+  "passports": {
+    "intro": "Every passport your organisation has published through the Compellio Registry.",
+    "empty": "No published passports yet. Publish one from a product (Step 5).",
+    "id": "Passport ID",
+    "ACTIVE": "Active",
+    "REVOKED": "Revoked",
+    "lastPublished": "Last published",
+    "open": "Open",
+    "links": "Links"
+  },
+  "certificates": {
+    "intro": "All supporting documents across your products. Renew certificates before they expire.",
+    "empty": "No documents yet. Attach them in a product (Step 5).",
+    "state": {
+      "expired": "Expired",
+      "expiring": "Expires within 60 days",
+      "valid": "Valid",
+      "none": "No expiry date"
+    }
+  },
+  "qr": {
+    "intro": "Print-ready labels for every active passport. The QR code always opens the latest version.",
+    "print": "Print labels",
+    "scan": "Scan to open the digital product passport",
+    "empty": "No active passports. Revoked passports keep their QR code on the passport page, but get no new labels."
+  },
+  "activity": {
+    "intro": "Who did what, and when. Entries cannot be edited or deleted.",
+    "empty": "No activity yet.",
+    "ownersOnly": "Only owners can see the activity log.",
+    "system": "System (publication worker)",
+    "note": "The activity log is kept by TrustPass. It is not anchored on the blockchain; only published passport versions are.",
+    "actions": {
+      "product_create": "Product created",
+      "product_update": "Product updated",
+      "product_materials": "Materials updated",
+      "product_translation": "Texts updated",
+      "product_archive": "Product archived",
+      "lifecycle_create": "Lifecycle event added",
+      "lifecycle_delete": "Lifecycle event removed",
+      "evidence_create": "Document attached",
+      "evidence_delete": "Document removed",
+      "passport_publish_requested": "Publication requested",
+      "passport_published": "Version published and verified",
+      "passport_publish_failed": "Publication failed",
+      "passport_publish_unknown": "Publication outcome unknown",
+      "passport_reconciled": "Publication checked",
+      "passport_revoke_requested": "Revocation requested"
+    }
+  },
+  "organization": {
+    "identifier": "Identifier",
+    "type": "Type",
+    "types": {
+      "MANUFACTURER": "Manufacturer"
+    },
+    "country": "Country",
+    "registration": "Registration number",
+    "website": "Website",
+    "contact": "Public contact",
+    "since": "On TrustPass since",
+    "members": "Members",
+    "name": "Name",
+    "role": "Role",
+    "joined": "Joined",
+    "verification": {
+      "UNVERIFIED": "Self-declared",
+      "VERIFIED": "Verified"
+    },
+    "verificationNote": "Organisation details are declared by the organisation. \"Verified\" would mean TrustPass checked them; in this proof of concept no organisation is verified.",
+    "roleHelp": {
+      "OWNER": "Everything, including publishing and the activity log",
+      "EDITOR": "Edits drafts, cannot publish",
+      "PUBLISHER": "Edits and publishes",
+      "VIEWER": "Read only"
+    }
   }
 }

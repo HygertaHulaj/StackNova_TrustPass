@@ -20,6 +20,12 @@ export type LifecycleEvent = S['LifecycleEventOut']
 export type LifecycleEventIn = S['LifecycleEventIn']
 export type PublicPassport = S['PublicPassport']
 export type Verification = S['VerificationOut']
+export type Evidence = S['EvidenceOut']
+export type EvidenceIn = S['EvidenceIn']
+export type PassportListItem = S['PassportListItem']
+export type EvidenceOverviewItem = S['EvidenceOverviewItem']
+export type AuditPage = S['AuditPage']
+export type OrganizationOut = S['OrganizationOut']
 
 /** RFC 9457 problem details as produced by the backend (app/core/errors.py). */
 export interface Problem {
@@ -107,6 +113,11 @@ export const api = {
   putTranslation: (id: string, lang: Language, expectedRevision: number, t: TranslationIn) =>
     apiFetch<ProductOut>(`/products/${encodeURIComponent(id)}/translations/${lang}`, json('PUT', { ...t, expectedRevision })),
   archiveProduct: (id: string) => apiFetch<null>(`/products/${encodeURIComponent(id)}`, json('DELETE')),
+  // workspace (sidebar pages)
+  passports: (status?: 'ACTIVE' | 'REVOKED') => apiFetch<PassportListItem[]>(`/passports${status ? `?status=${status}` : ''}`),
+  evidenceOverview: () => apiFetch<EvidenceOverviewItem[]>('/evidence'),
+  auditLog: (page: number, pageSize = 25) => apiFetch<AuditPage>(`/audit-log?page=${page}&pageSize=${pageSize}`),
+  organization: () => apiFetch<OrganizationOut>('/organization'),
   // publication (Phase 3)
   publication: (id: string) => apiFetch<PublicationState>(`/products/${encodeURIComponent(id)}/publication`),
   publish: (id: string, expectedRevision: number) =>
@@ -115,6 +126,18 @@ export const api = {
   events: (id: string) => apiFetch<LifecycleEvent[]>(`/products/${encodeURIComponent(id)}/lifecycle-events`),
   addEvent: (id: string, body: LifecycleEventIn) =>
     apiFetch<LifecycleEvent>(`/products/${encodeURIComponent(id)}/lifecycle-events`, json('POST', body)),
+  revoke: (id: string, reason: string) =>
+    apiFetch<PublicationJob>(`/products/${encodeURIComponent(id)}/revoke`, json('POST', { reason })),
+  evidence: (id: string) => apiFetch<Evidence[]>(`/products/${encodeURIComponent(id)}/evidence`),
+  addEvidence: (id: string, body: EvidenceIn) =>
+    apiFetch<Evidence>(`/products/${encodeURIComponent(id)}/evidence`, json('POST', body)),
+  deleteEvidence: (id: string, evidenceId: string, expectedRevision: number) =>
+    apiFetch<null>(
+      `/products/${encodeURIComponent(id)}/evidence/${encodeURIComponent(evidenceId)}?expectedRevision=${expectedRevision}`,
+      json('DELETE'),
+    ),
+  evidenceFileUrl: (id: string, evidenceId: string) =>
+    `/api/v1/products/${encodeURIComponent(id)}/evidence/${encodeURIComponent(evidenceId)}/file`,
   deleteEvent: (id: string, eventId: string, expectedRevision: number) =>
     apiFetch<null>(
       `/products/${encodeURIComponent(id)}/lifecycle-events/${encodeURIComponent(eventId)}?expectedRevision=${expectedRevision}`,
@@ -130,6 +153,8 @@ export const publicApi = {
     apiFetch<Verification>(`/public/passports/${encodeURIComponent(publicId)}/verify?version=${version}`),
   verifyPayload: (publicId: string, version: number, payload: unknown) =>
     apiFetch<Verification>(`/public/passports/${encodeURIComponent(publicId)}/verify-payload`, json('POST', { version, payload })),
+  evidenceUrl: (publicId: string, sha256: string) =>
+    `/api/v1/public/passports/${encodeURIComponent(publicId)}/evidence/${encodeURIComponent(sha256)}`,
   qrUrl: (publicId: string, kind: 'svg' | 'png') => `/api/v1/public/passports/${encodeURIComponent(publicId)}/qr.${kind}`,
 }
 

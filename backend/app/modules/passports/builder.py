@@ -54,6 +54,7 @@ def build_payload(
     publication_id: uuid.UUID,
     published_at: datetime,
     previous_checksum: str | None,
+    evidence: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     tr = {t.language: t for t in product.translations}
 
@@ -124,7 +125,7 @@ def build_payload(
         "manufacturer": manufacturer,
         "composition": composition,
         "circularity": circularity,
-        "complianceEvidence": [],
+        "complianceEvidence": evidence or [],
         "lifecycleEvents": lifecycle,
     }
     _put(payload, "previousChecksum", previous_checksum)

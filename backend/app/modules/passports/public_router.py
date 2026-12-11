@@ -4,19 +4,20 @@ import io
 from typing import Any
 
 import segno
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Path, Query, Response
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, undefer
 
 from app.core.config import get_settings
 from app.core.errors import ApiError
-from app.database.models import Passport, PassportVersion
+from app.database.models import EvidenceDocument, Passport, PassportVersion
 from app.database.session import get_db
 from app.integrations.compellio.blockchain import ChainReader
 from app.integrations.compellio.canonicalize import canonical_bytes, sha256_hex
 from app.integrations.compellio.exceptions import CompellioError
 from app.integrations.compellio.registry import RegistryClient
 from app.integrations.compellio.verification import verify
+from app.modules.evidence.router import file_response
 
 from .clients import get_chain, get_registry
 from .publication import payload_from
@@ -185,3 +186,33 @@ def qr_png(public_id: str, db: Session = Depends(get_db)) -> Response:
             "Content-Disposition": f'inline; filename="{public_id.upper()}.png"',
         },
     )
+
+
+@router.get("/passports/{public_id}/evidence/{sha256}", response_class=Response, responses=_404)
+def evidence_file(
+    public_id: str,
+    sha256: str = Path(pattern="^[0-9a-f]{64}$"),
+    db: Session = Depends(get_db),
+) -> Response:
+    """A supporting document, served only if a published version of this passport lists its SHA-256.
+    Anyone can hash the download and compare it with the anchored `complianceEvidence[].sha256`."""
+    passport, versions = _passport(db, public_id)
+    listed = any(d.get("sha256") == sha256 for v in versions for d in payload_from(v).get("complianceEvidence", []))
+    doc = (
+        db.scalar(
+            select(EvidenceDocument)
+            .options(undefer(EvidenceDocument.content))
+            .where(
+                EvidenceDocument.product_id == passport.product_id,
+                EvidenceDocument.sha256 == sha256,
+                EvidenceDocument.visibility == "PUBLIC",
+            )
+        )
+        if listed
+        else None
+    )
+    if doc is None:
+        raise ApiError(404, "Document not found", "", "evidence_not_found")
+    response = file_response(doc, doc.content)
+    response.headers["Cache-Control"] = "public, max-age=3600"
+    return response

@@ -1,7 +1,6 @@
 """Publication, public read, verification and tamper demo. Registry and chain are in-memory FAKES here
 (tests/unit/fakes.py, modelling observed dcap-web behaviour); the real-stack test is test_publication_real.py."""
 
-from collections.abc import Iterator
 from typing import Any
 
 import pytest
@@ -11,25 +10,12 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.database.models import PassportVersion, PublicationJob
-from app.main import app
 from app.modules.passports.builder import schema_errors
-from app.modules.passports.clients import get_chain, get_registry
 from app.modules.passports.publication import mark_interrupted, process_next
 from tests.unit.fakes import FakeChain, FakeRegistry
 
 P = "/api/v1/products"
 PUB = "/api/v1/public/passports"
-
-
-@pytest.fixture()
-def fakes(sm: sessionmaker[Session]) -> Iterator[tuple[FakeRegistry, FakeChain]]:
-    chain = FakeChain()
-    registry = FakeRegistry(chain)
-    app.dependency_overrides[get_chain] = lambda: chain
-    app.dependency_overrides[get_registry] = lambda: registry
-    yield registry, chain
-    app.dependency_overrides.pop(get_chain, None)
-    app.dependency_overrides.pop(get_registry, None)
 
 
 def chair(c: TestClient) -> dict[str, Any]:
