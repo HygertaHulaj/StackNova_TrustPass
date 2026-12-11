@@ -29,7 +29,7 @@ One product, `DEMO-CHAIR-001` "Oak dining chair (demo)", is a complete draft tha
 | SHOW-CHAIR-WAL-01 | Walnut lounge chair (demo), BATCH | v1; a synthetic certificate that expires 30 days after the run |
 | SHOW-SHELF-BEE-01 | Beech bookshelf (demo), MODEL | v1 |
 | SHOW-BED-PIN-01 | Pine bed frame (demo) | v1, then revoked (v2) |
-| SHOW-COFFEE-OAK-01 | Oak coffee table (demo) | complete draft, not published (for a live publication in the video) |
+| SHOW-COFFEE-OAK-01 | Oak coffee table (demo) | complete draft, not published (for a live publication in the video); the script checks it passes readiness. A re-run updates the texts of an unpublished draft |
 
 **Password:** every seed user gets the value of `SEED_DEMO_PASSWORD` from `.env` (at least 12 characters). It is never printed, logged or committed. Choose your own; never reuse a real password. The seed is for local development only and must not run against a shared or production database.
 

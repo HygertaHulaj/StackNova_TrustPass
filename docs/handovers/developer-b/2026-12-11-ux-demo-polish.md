@@ -36,5 +36,11 @@ See TEST_RESULTS (2026-12-11 UX row). Playwright E2E not run (it writes real TAR
 - Playwright E2E 18/18 PASS on the real stack after fixing two selectors in `journey.spec.ts`; T-S05 recorded in docs/testing/END_TO_END_TESTS.md.
 - Report draft: docs/COMPETITION_REPORT_DRAFT.md (plain structure until the Compellio template is found, Q-01). Please review the claims and the adoption section together.
 
+## Fresh-clone test and README for judges
+- A clean clone of `209dc11` builds and starts in 117 s with no cache; the README commands, E2E 18/18 and the judges' tour pass (TEST_RESULTS).
+- Bug found and fixed: the coffee-table draft for the live publication lacked repair instructions, so it could not be published. `demo_showcase.py` now fills it and checks readiness; the demo stack is updated.
+- README: the stale "Phase 1 / no screens yet" status is replaced by the current status, a "For judges" section and "What works".
+- Leftover: Docker volumes `trustpass-fresh_anvil-state`, `_postgres-data`, `_registry-data` from the test (safe to delete; not removed without approval).
+
 ## Not done
 - Landing page, login and tamper "before/after" redesign were not in the approved scope.

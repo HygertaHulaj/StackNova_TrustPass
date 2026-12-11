@@ -310,12 +310,14 @@ PRODUCTS: list[dict[str, Any]] = [
                     "productName": "Oak coffee table (demo)",
                     "description": "Low coffee table in solid oak.",
                     "careInstructions": "Wipe with a damp cloth. Re-oil once a year.",
+                    "repairInstructions": "Dents and scratches can be sanded and re-oiled. Replacement fittings are available for 10 years.",
                     "recyclingInstructions": "Remove the steel fittings. The oak can be reused or recycled as wood.",
                 },
                 "sq": {
                     "productName": "Tavolinë kafeje prej lisi (demo)",
                     "description": "Tavolinë e ulët kafeje prej lisi masiv.",
                     "careInstructions": "Fshijeni me leckë të lagur. Lyejeni me vaj një herë në vit.",
+                    "repairInstructions": "Gropëzat dhe gërvishtjet lëmohen dhe lyhen përsëri me vaj. Pjesët zëvendësuese ofrohen për 10 vjet.",
                     "recyclingInstructions": "Hiqni pjesët e çelikut. Lisi ripërdoret ose riciklohet si dru.",
                 },
             },
@@ -375,7 +377,7 @@ def main() -> int:
     for spec in PRODUCTS:
         body = spec["body"]
         sku, plan = body["sku"], spec["plan"]
-        if sku in existing and (existing[sku]["publicId"] or not plan["publish"]):
+        if sku in existing and existing[sku]["publicId"]:
             print(f"{sku}: exists, skipped")
             continue
         if sku in existing:
@@ -394,7 +396,11 @@ def main() -> int:
         for d in [] if has_docs else plan["evidence"]:
             api.call("POST", f"/products/{pid}/evidence", json={**d, "expectedRevision": api.revision(pid)})
         if not plan["publish"]:
-            print(f"  {sku}: left as an unpublished draft")
+            # The video publishes this draft live, so it must pass the readiness check now
+            ready = api.call("GET", f"/products/{pid}/readiness")
+            if not ready["ready"]:
+                raise SystemExit(f"{sku}: draft is not ready to publish: {ready['issues']}")
+            print(f"  {sku}: left as an unpublished draft, ready to publish")
             continue
         api.publish(pid, f"{sku} publish")
         if ev := plan.get("event_then_v2"):
